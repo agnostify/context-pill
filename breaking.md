@@ -4,20 +4,17 @@
 
 ## Breaking AI News
 
-_Ranked by engagement, not verified. Check the linked source before acting._ Updated Nov 27, 6:11 PM PT; refreshed about every 6 hours.
+_Ranked by engagement, not verified. Check the linked source before acting._ Updated Nov 28, 6:10 AM PT; refreshed about every 6 hours.
 
-1. **[P=NP community swarm to try to tackle rare diseases.](https://www.reddit.com/r/singularity/comments/1y6ri16/pnp_community_swarm_to_try_to_tackle_rare_diseases/)**
-   - Reddit (r/singularity): 583 upvotes*, 126 comments · source: r/singularity
-   - `b-1bfeaf55a8`
-2. **[Site containing 600000 open mathematics problem and you can send an agent to solve them.](https://www.reddit.com/r/singularity/comments/1y71lks/site_containing_600000_open_mathematics_problem/)**
-   - Reddit (r/singularity): 333 upvotes*, 44 comments · source: r/singularity
-   - `b-0091c49f13`
-3. **[AMD-specific llama.cpp patch nearly doubles prefill/decode](https://www.reddit.com/r/LocalLLaMA/comments/1y73gcc/amdspecific_llamacpp_patch_nearly_doubles/)**
-   - Reddit (r/LocalLLaMA): 116 upvotes*, 67 comments · source: r/LocalLLaMA
-   - `b-f63b354548`
-4. **[AI on brink of making online security useless, mathematicians fear](https://www.reddit.com/r/singularity/comments/1y6wdex/ai_on_brink_of_making_online_security_useless/)**
-   - Reddit (r/singularity): 161 upvotes*, 67 comments · source: r/singularity
-   - `b-cd3f96ff27`
+1. **[GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400+ Victims](https://www.reddit.com/r/LocalLLaMA/comments/1y7fupb/gguf_llm_models_with_hidden_malware_on_hugging/)**
+   - Reddit (r/LocalLLaMA): 512 upvotes*, 63 comments across 2 posts · source: r/LocalLLaMA
+   - `b-c0f3cb9f89`
+2. **[Claude sabotages your ML research](https://www.reddit.com/r/LocalLLaMA/comments/1y7aaod/claude_sabotages_your_ml_research/)**
+   - Reddit (r/LocalLLaMA): 530 upvotes*, 85 comments · source: r/LocalLLaMA
+   - `b-ae3a76b3de`
+3. **[Has AI just cracked Internet encryption? Rumoured ‘bombshell’ stuns scientists](https://www.reddit.com/r/singularity/comments/1y79x58/has_ai_just_cracked_internet_encryption_rumoured/)**
+   - Reddit (r/singularity): 263 upvotes*, 101 comments · source: r/singularity
+   - `b-af6dee06dd`
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
