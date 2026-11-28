@@ -9730,6 +9730,102 @@
    "recheck_on": "2026-12-11",
    "source_id": "latentspace",
    "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-11-28-72b16f74",
+   "date": "2026-11-28",
+   "category": "tool",
+   "claim": "datasette-charts 0.4a0 reworks its plugin hook so other plugins can add chart types more easily. A new site, charts.datasette.io, has a plugin-author tutorial and a gallery of Datasette Lite demos.",
+   "why_it_matters": "Datasette users get extendable charts and a documented way to build their own chart plugins.",
+   "try_this": "Open the gallery at charts.datasette.io and try a chart in the Datasette Lite demo in your browser.",
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Nov/27/datasette-charts/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "the author's own release post; no sandbox test",
+    "checked_at": "2026-11-28T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": true,
+    "audit_verdict": "pass",
+    "audit_note": "Verdict: pass. Source: https://simonwillison.net/2026/Nov/27/datasette-charts/"
+   },
+   "excerpt": "The new website includes a tutorial for plugin authors",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/27/datasette-charts/",
+   "item_url": "https://simonwillison.net/2026/Nov/27/datasette-charts/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-12",
+   "source_id": "simonw",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-11-28-11551208",
+   "date": "2026-11-28",
+   "category": "technique",
+   "claim": "Simon Willison tested a new plugin hook by having Claude Opus 5.5 build a throwaway plugin against it. The attempt surfaced design friction points, which he fixed in this release (datasette-charts 0.4a0).",
+   "why_it_matters": "Letting a model build a disposable client is a cheap way to find API design problems before real users do.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Nov/27/datasette-charts/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "unverified",
+    "method": "the author's own account; not reproduced",
+    "checked_at": "2026-11-28T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "I had Claude Opus 5.5 build an experimental plugins just to try out the hook",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/27/datasette-charts/",
+   "item_url": "https://simonwillison.net/2026/Nov/27/datasette-charts/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-12",
+   "source_id": "simonw",
+   "status_at_publication": "unverified"
+  },
+  {
+   "id": "2026-11-28-e34ca8d0",
+   "date": "2026-11-28",
+   "category": "technique",
+   "claim": "G2i founder Gabe Greenberg describes coding training data for frontier labs as three parts: a task set just beyond current model ability, starting seed data, and a verifier that scores the result. He adds that tasks made too hard turn into evals.",
+   "why_it_matters": "It is a clear template for building RL environments or fine-tuning tasks for coding agents.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://latent.space/p/inside_the_ai_training_data_market_gabe_greenberg_g2i/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "unverified",
+    "method": "podcast show notes only; transcript not reviewed",
+    "checked_at": "2026-11-28T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "A good training task should sit just ahead of what a model can do today.",
+   "excerpt_url": "https://latent.space/p/inside_the_ai_training_data_market_gabe_greenberg_g2i/",
+   "item_url": "https://latent.space/p/inside_the_ai_training_data_market_gabe_greenberg_g2i/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-12",
+   "source_id": "latentspace",
+   "status_at_publication": "unverified"
   }
  ],
  "audits": [
@@ -10052,6 +10148,13 @@
   {
    "date": "2026-11-26",
    "item_id": "2026-11-26-23ab223a",
+   "source_id": "simonw",
+   "tier": "T1-seed",
+   "verdict": "pass"
+  },
+  {
+   "date": "2026-11-28",
+   "item_id": "2026-11-28-72b16f74",
    "source_id": "simonw",
    "tier": "T1-seed",
    "verdict": "pass"

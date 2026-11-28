@@ -176,3 +176,4 @@ Every add, drop, tier change and audit result is logged here.
 - 2026-11-25: added Hamel Husain (hamel) at T3, 30-day probation; maintainer-named.
 - 2026-11-25: queued 8 builder sources under the 3-per-week cap: mitchellh, addyosmani, eugeneyan, jxnl, dbreunig, ghuntley, yegge, zvi.
 - 2026-11-26: audit of 2026-11-26-23ab223a (Simon Willison): pass (Verdict: pass. Source: https://sqlite.org/rsync.html)
+- 2026-11-28: audit of 2026-11-28-72b16f74 (Simon Willison): pass (Verdict: pass. Source: https://simonwillison.net/2026/Nov/27/datasette-charts/)
