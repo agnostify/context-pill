@@ -5,7 +5,7 @@
 // Usage: import { handleMcp } from "./server.mjs"; return handleMcp(request, { fetchText }) for POST /mcp.
 // fetchText(path) must return the text of a repo file (e.g. "latest.json") or throw.
 
-export const SERVER_INFO = { name: "context-pill", title: "Context Pill", version: "0.3.0" };
+export const SERVER_INFO = { name: "context-pill", title: "Context Pill", version: "0.3.1" };
 // 2026-07-28 is stateless (no initialize; version in the MCP-Protocol-Version header and params._meta). The 2025 versions
 // use the initialize handshake. Both are served by the same stateless handler.
 const MODERN = "2026-07-28";

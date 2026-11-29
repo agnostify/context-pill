@@ -344,7 +344,7 @@ test("onMessage results: rows returned for a single successful tools/call only, 
   assert.deepEqual(Object.keys(n).sort(), ["method", "results", "tool"]);
 });
 
-test("descriptions: days, common words and builder takes are explained, version 0.3.0", async () => {
+test("descriptions: days, common words and builder takes are explained, version 0.3.1", async () => {
   const l = await call({ jsonrpc: "2.0", id: 1, method: "tools/list" }, { "MCP-Protocol-Version": "2025-11-25" });
   const by = Object.fromEntries(l.body.result.tools.map((x) => [x.name, x]));
   assert.match(by.get_latest.description, /up to the last 14 days/);
@@ -353,7 +353,7 @@ test("descriptions: days, common words and builder takes are explained, version 
   assert.deepEqual(by.get_latest.inputSchema.properties.days, { ...by.get_latest.inputSchema.properties.days, type: "integer", minimum: 1, maximum: 14 });
   assert.match(by.search_claims.inputSchema.properties.query.description, /Common words such as 'is', 'the' or 'on' are ignored/);
   const i = await call({ jsonrpc: "2.0", id: 2, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "1" } } });
-  assert.equal(i.body.result.serverInfo.version, "0.3.0"); assert.match(i.body.result.instructions, /up to the last 14 days/);
+  assert.equal(i.body.result.serverInfo.version, "0.3.1"); assert.match(i.body.result.instructions, /up to the last 14 days/);
   assert.match(i.body.result.instructions, /Builder takes are attributed opinions/);
   for (const x of Object.values(by)) assert.doesNotMatch(JSON.stringify(x), /\u2014/);
 });
