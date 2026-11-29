@@ -9826,6 +9826,206 @@
    "recheck_on": "2026-12-12",
    "source_id": "latentspace",
    "status_at_publication": "unverified"
+  },
+  {
+   "id": "2026-11-29-905f197e",
+   "date": "2026-11-29",
+   "category": "technique",
+   "claim": "Asking a text-output LLM with a coding agent to draw images as code (SVG, HTML/CSS, Canvas, Blender scripts, shaders, PDF) produces assets you can edit element by element, unlike bitmap output from image models.",
+   "why_it_matters": "Diagrams, posters, UI pieces and game assets made as code can be tweaked, reused and remixed without the drift you get when re-prompting image models.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+     "kind": "hands-on"
+    }
+   ],
+   "verification": {
+    "status": "unverified",
+    "method": "primary link exists (face value not allowed for this source today)",
+    "checked_at": "2026-11-29T05:40-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "everything is editable",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "item_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-13",
+   "source_id": "simonw",
+   "status_at_publication": "unverified"
+  },
+  {
+   "id": "2026-11-29-a6bed487",
+   "date": "2026-11-29",
+   "category": "tool",
+   "claim": "Google AI Studio does not render SVG output, so a model working there cannot see its own visual mistakes in a generated SVG unless the user describes them or sends back screenshots.",
+   "why_it_matters": "When you generate SVGs in AI Studio, plan to check the render yourself and send screenshots back to the model to fix layout errors.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+     "kind": "hands-on"
+    }
+   ],
+   "verification": {
+    "status": "unverified",
+    "method": "author hands-on report; no Google docs check",
+    "checked_at": "2026-11-29T05:40-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "AI Studio doesn’t render SVGs, so the models there can’t spot visual mistakes without assistance.",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "item_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-13",
+   "source_id": "simonw",
+   "status_at_publication": "unverified"
+  },
+  {
+   "id": "2026-11-29-b7cd1cc5",
+   "date": "2026-11-29",
+   "category": "technique",
+   "claim": "In AI Studio, Gemini 4 Neon ran Google searches to research facts for an SVG poster about the Kakapo recovery project. The author checked the numbers it cited and found them all correct.",
+   "why_it_matters": "Asking the model to research first, then design, can give fact-grounded visuals that are still editable, but you should still check the facts.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+     "kind": "hands-on"
+    }
+   ],
+   "verification": {
+    "status": "unverified",
+    "method": "single author hands-on run; transcript not independently checked",
+    "checked_at": "2026-11-29T05:40-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "AI Studio ran Google searches to find those numbers",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "item_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-13",
+   "source_id": "simonw",
+   "status_at_publication": "unverified"
+  },
+  {
+   "id": "2026-11-29-118f805e",
+   "date": "2026-11-29",
+   "category": "release",
+   "claim": "Ideogram 4.0 says it offers bounding-box layout control through structured JSON prompts, so element placement can be specified instead of described in prose.",
+   "why_it_matters": "If this is true, it closes some of the layout-control gap between bitmap image models and images made as code.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+     "kind": "independent"
+    },
+    {
+     "url": "https://docs.ideogram.ai/prompting/json-prompting",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "reported secondhand in the post; Ideogram's JSON prompting docs show a bbox field that guides element placement",
+    "checked_at": "2026-11-29T05:40-08:00",
+    "provisional": false,
+    "t1_audit_sample": true,
+    "audit_verdict": "pass",
+    "audit_note": "Verdict: pass. Sources: https://docs.ideogram.ai/prompting/json-prompting, https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/"
+   },
+   "excerpt": "Ideogram 4.0 for example claims “bounding-box layout control” through structured JSON prompting.",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "item_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-13",
+   "source_id": "simonw",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-11-29-5e3f14d4",
+   "date": "2026-11-29",
+   "category": "release",
+   "claim": "According to Simon Willison, OpenAI has shut down Sora, while Google still offers generative video through Veo and a newer product called Omni.",
+   "why_it_matters": "Video generation options are shifting by vendor, and that affects which provider a video pipeline can rely on.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+     "kind": "independent"
+    }
+   ],
+   "verification": {
+    "status": "unverified",
+    "method": "stated in passing; no vendor primary link checked",
+    "checked_at": "2026-11-29T05:40-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Google still does with Veo and now Omni , OpenAI sunset Sora",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "item_url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-13",
+   "source_id": "simonw",
+   "status_at_publication": "unverified"
+  },
+  {
+   "id": "2026-11-29-5ab95401",
+   "date": "2026-11-29",
+   "category": "tool",
+   "claim": "datasette-charts-pie 0.1a0 is an alpha plugin for datasette-charts that adds pie, donut, sunburst and rose charts. It was built to test the plugin hook that lets other plugins add new chart types.",
+   "why_it_matters": "It shows datasette-charts can take third-party chart types, which helps anyone building data dashboards on Datasette.",
+   "try_this": "Open the live Datasette Lite demos (Pie, Donut, Sunburst, Rose) linked from the release post to see the chart types in your browser without installing anything.",
+   "evidence": [
+    {
+     "url": "https://github.com/datasette/datasette-charts-pie",
+     "kind": "primary"
+    },
+    {
+     "url": "https://simonwillison.net/2026/Nov/28/datasette-charts-pie/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "GitHub repo README lists the four chart types and install command; version not visible on repo",
+    "checked_at": "2026-11-29T05:40-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Pie, Donut, Sunburst, and Rose charts for datasette-charts",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/28/datasette-charts-pie/",
+   "item_url": "https://simonwillison.net/2026/Nov/28/datasette-charts-pie/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-13",
+   "source_id": "simonw",
+   "status_at_publication": "docs-verified"
   }
  ],
  "audits": [
@@ -10155,6 +10355,13 @@
   {
    "date": "2026-11-28",
    "item_id": "2026-11-28-72b16f74",
+   "source_id": "simonw",
+   "tier": "T1-seed",
+   "verdict": "pass"
+  },
+  {
+   "date": "2026-11-29",
+   "item_id": "2026-11-29-118f805e",
    "source_id": "simonw",
    "tier": "T1-seed",
    "verdict": "pass"
