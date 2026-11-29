@@ -116,10 +116,24 @@ def fetch_reddit(c, since, log, now=None, cache_dir=None, date=None):
         util.set_run_limit(ARCTIC_HOST, None)
 
 
+def _transient(e):
+    """Arctic Shift fails a few subreddits now and then (Oct-Nov 2026 logs: r/ClaudeAI, r/MachineLearning, r/OpenAI
+    RuntimeError, gone on the next refresh). Worth one retry: HTTP 422 (its slow-query timeout), 5xx, timeouts, resets."""
+    if isinstance(e, RuntimeError):
+        m = re.match(r"HTTP (\d+)$", str(e))
+        return bool(m) and (m.group(1) == "422" or m.group(1).startswith("5"))
+    return isinstance(e, (requests.Timeout, requests.ConnectionError))
+
+
+def _err(sub, e):
+    return f"r/{sub}: {type(e).__name__}" + (f" ({e})" if isinstance(e, RuntimeError) else "")
+
+
 def _fetch_reddit_pages(subs, since, log, now, cache, key, cap, used_before, n_left, start):
     posts = {s: [] for s in subs}
     before = {s: "" for s in subs}
     open_subs, errors, capped = list(subs), [], False
+    retried, pending = set(), {}                 # one retry per subreddit for a transient Arctic Shift failure
     for _ in range(ARCTIC_PAGES):                # breadth first: page 1 of every subreddit before any page 2
         for sub in list(open_subs):              # newest first; page back with before=<oldest seen> until the window is covered
             url = f"{ARCTIC}?subreddit={sub}&after={int(since.timestamp())}{before[sub]}&limit=100&sort=desc"
@@ -133,12 +147,19 @@ def _fetch_reddit_pages(subs, since, log, now, cache, key, cap, used_before, n_l
                     raise RuntimeError(f"HTTP {r.status_code}")
                 page = r.json().get("data") or []
             except Exception as e:
-                if util.host_count(ARCTIC_HOST) - start >= cap:   # a redirect hop reached the run cap
+                if util.host_count(ARCTIC_HOST) - start >= cap:   # this failed request reached the run cap
+                    pending[sub] = e                               # still reported below
                     capped = True
                     break
-                errors.append(f"r/{sub}: {type(e).__name__}")
+                if sub not in retried and _transient(e):   # HTTP 422/5xx, timeout or dropped connection: try once more
+                    retried.add(sub)                       # on the next breadth pass, inside the same run cap
+                    pending[sub] = e
+                    continue
+                pending.pop(sub, None)
+                errors.append(_err(sub, e))
                 open_subs.remove(sub)
                 continue
+            pending.pop(sub, None)
             posts[sub] += page
             if len(page) < 100:
                 open_subs.remove(sub)
@@ -146,6 +167,7 @@ def _fetch_reddit_pages(subs, since, log, now, cache, key, cap, used_before, n_l
                 before[sub] = f"&before={min(p['created_utc'] for p in page)}"
         if capped or not open_subs:
             break
+    errors += [_err(s, e) for s, e in pending.items()]   # a failure whose retry the cap or page limit never reached
     items = []
     for sub in subs:
         for p in {p["id"]: p for p in posts[sub]}.values():

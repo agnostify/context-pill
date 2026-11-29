@@ -388,6 +388,66 @@ def test_simulated_heavy_day_stays_in_budget():
         assert U.host_count(B.ARCTIC_HOST) == B.HOST_BUDGET
 
 
+class FlakyArctic(FakeArctic):
+    """Like FakeArctic, but answers `code` to the first `times` searches for one subreddit."""
+    def __init__(self, sub, code, times, deep=0):
+        super().__init__(deep)
+        self.sub, self.code, self.times, self.fails = sub, code, times, 0
+
+    def __call__(self, url, **kw):
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        if q.get("subreddit", [""])[0] == self.sub and self.fails < self.times:
+            self.fails += 1
+            return type("R", (), {"is_redirect": False, "headers": {}, "text": "", "status_code": self.code})()
+        return super().__call__(url, **kw)
+
+
+def _flaky_fetch(d, code, times):
+    with Env(d) as e:
+        e.fake = U.requests.get = FlakyArctic(SUBS[0], code, times)
+        logs = []
+        items, note = e.fetch(at(6, 13), log=logs.append)
+        return e.fake, items, note, logs
+
+
+def test_transient_arctic_error_is_retried_once():
+    for code in (422, 500, 502):
+        with tempfile.TemporaryDirectory() as d:
+            fake, items, note, logs = _flaky_fetch(d, code, 1)
+            assert fake.fails == 1 and (SUBS[0], 1) in fake.calls, (code, fake.calls)
+            assert note is None and any(i["subreddit"] == SUBS[0] for i in items), code
+            assert not any("errors:" in m for m in logs), (code, logs)
+
+
+def test_persistent_or_permanent_arctic_error_is_reported_with_status():
+    with tempfile.TemporaryDirectory() as d:                  # fails twice: one retry, then reported
+        fake, items, note, logs = _flaky_fetch(d, 500, 5)
+        assert fake.fails == 2, fake.fails
+        line = next(m for m in logs if m.startswith("reddit: "))
+        assert line.count(f"r/{SUBS[0]}:") == 1 and f"errors: r/{SUBS[0]}: RuntimeError (HTTP 500)" in line, line
+        assert line.startswith(f"reddit: {len(items)} posts from {len(SUBS) - 1} subreddits"), line
+        assert note is None and items, "the other subreddits still count"
+    with tempfile.TemporaryDirectory() as d:                  # a 404 is not transient: no retry
+        fake, items, note, logs = _flaky_fetch(d, 404, 5)
+        assert fake.fails == 1, fake.fails
+        assert any(f"errors: r/{SUBS[0]}: RuntimeError (HTTP 404)" in m for m in logs), logs
+
+
+def test_failure_whose_retry_the_cap_blocks_is_still_reported():
+    with tempfile.TemporaryDirectory() as d, Env(d, used=B.HOST_BUDGET - len(SUBS) - 1) as e:   # cap = page 1 of each + robots
+        e.fake = U.requests.get = FlakyArctic(SUBS[0], 503, 5, deep=5)
+        logs = []
+        items, note = e.fetch(at(21, 20), log=logs.append)
+        line = next(m for m in logs if m.startswith("reddit: "))
+        assert fake_fails(e) == 1 and "stopped at the run cap" in line, line
+        assert line.count(f"r/{SUBS[0]}:") == 1 and f"r/{SUBS[0]}: RuntimeError (HTTP 503)" in line, line
+        assert U.host_count(B.ARCTIC_HOST) <= B.HOST_BUDGET
+
+
+def fake_fails(e):
+    return e.fake.fails
+
+
 def test_daily_drop_budget_unchanged():
     import subprocess, sys
     out = subprocess.run([sys.executable, "-c", "from scanner import util; print(util.HOST_DAILY_BUDGET)"],
