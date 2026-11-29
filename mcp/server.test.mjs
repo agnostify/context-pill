@@ -622,6 +622,7 @@ test("0.2.1: a feed file with the wrong shape is a feed outage, never an empty a
 
 test("0.2.1: every real feed file in this repository still answers", async () => {
   const { readdirSync } = await import("fs");
+  const count = (s, w) => s.split(w).length - 1;
   const dailyRoot = new URL("daily/", root);
   let days = 0;
   for (const y of readdirSync(dailyRoot)) for (const m of readdirSync(new URL(`${y}/`, dailyRoot))) for (const name of readdirSync(new URL(`${y}/${m}/`, dailyRoot))) {
@@ -629,14 +630,19 @@ test("0.2.1: every real feed file in this repository still answers", async () =>
     const text = readFileSync(new URL(`${y}/${m}/${name}`, dailyRoot), "utf8");
     const f = { calls: {}, fetchText: async (p) => (p === "latest.json" ? text : fetchText(p)) };
     const r = await tool(f, "get_latest", { limit: 30 }, Date.parse(`${name.slice(0, 10)}T20:00:00Z`));
-    assert.equal(r.isError, false, name); assert.doesNotMatch(r.text, /undefined|NaN|\[object Object\]|latest drop available/, name);
+    assert.equal(r.isError, false, name); assert.doesNotMatch(r.text, /latest drop available/, name);
+    // A drop's own prose may say "NaN" (2026-11-27: "fixed NaN outputs"); the reply must not add any of its own.
+    for (const w of ["undefined", "NaN", "[object Object]"]) assert.ok(count(r.text, w) <= count(text, w), `${name}: ${w}`);
     days++;
   }
   assert.ok(days > 20);
   const real = { calls: {}, fetchText };
+  const files = { get_latest: "latest.json", search_claims: "ledger/claims.json", list_sources: "sources.yaml" };
   for (const [name, args] of [["get_latest", {}], ["search_claims", { query: "claude", limit: 30 }], ["search_claims", { query: "e", limit: 30 }], ["list_sources", {}]]) {
     const r = await tool(real, name, args);
-    assert.equal(r.isError, false, name); assert.doesNotMatch(r.text, /undefined|NaN|\[object Object\]|trust \?|tier \?/, name);
+    assert.equal(r.isError, false, name); assert.doesNotMatch(r.text, /trust \?|tier \?/, name);
+    const src = await fetchText(files[name]);
+    for (const w of ["undefined", "NaN", "[object Object]"]) assert.ok(count(r.text, w) <= count(src, w), `${name}: ${w}`);
   }
 });
 
