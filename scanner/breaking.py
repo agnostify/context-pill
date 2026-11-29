@@ -125,6 +125,10 @@ def _transient(e):
     return isinstance(e, (requests.Timeout, requests.ConnectionError))
 
 
+def _err(sub, e):
+    return f"r/{sub}: {type(e).__name__}" + (f" ({e})" if isinstance(e, RuntimeError) else "")
+
+
 def _fetch_reddit_pages(subs, since, log, now, cache, key, cap, used_before, n_left, start):
     posts = {s: [] for s in subs}
     before = {s: "" for s in subs}
@@ -143,14 +147,16 @@ def _fetch_reddit_pages(subs, since, log, now, cache, key, cap, used_before, n_l
                     raise RuntimeError(f"HTTP {r.status_code}")
                 page = r.json().get("data") or []
             except Exception as e:
-                if util.host_count(ARCTIC_HOST) - start >= cap:   # a redirect hop reached the run cap
+                if util.host_count(ARCTIC_HOST) - start >= cap:   # this failed request reached the run cap
+                    pending[sub] = e                               # still reported below
                     capped = True
                     break
                 if sub not in retried and _transient(e):   # HTTP 422/5xx, timeout or dropped connection: try once more
                     retried.add(sub)                       # on the next breadth pass, inside the same run cap
                     pending[sub] = e
                     continue
-                errors.append(f"r/{sub}: {type(e).__name__}" + (f" ({e})" if isinstance(e, RuntimeError) else ""))
+                pending.pop(sub, None)
+                errors.append(_err(sub, e))
                 open_subs.remove(sub)
                 continue
             pending.pop(sub, None)
@@ -161,8 +167,7 @@ def _fetch_reddit_pages(subs, since, log, now, cache, key, cap, used_before, n_l
                 before[sub] = f"&before={min(p['created_utc'] for p in page)}"
         if capped or not open_subs:
             break
-    if not capped:                               # a retry the page limit never reached still counts as an error
-        errors += [f"r/{s}: {type(e).__name__}" + (f" ({e})" if isinstance(e, RuntimeError) else "") for s, e in pending.items()]
+    errors += [_err(s, e) for s, e in pending.items()]   # a failure whose retry the cap or page limit never reached
     items = []
     for sub in subs:
         for p in {p["id"]: p for p in posts[sub]}.values():

@@ -423,12 +423,29 @@ def test_persistent_or_permanent_arctic_error_is_reported_with_status():
     with tempfile.TemporaryDirectory() as d:                  # fails twice: one retry, then reported
         fake, items, note, logs = _flaky_fetch(d, 500, 5)
         assert fake.fails == 2, fake.fails
-        assert any(f"errors: r/{SUBS[0]}: RuntimeError (HTTP 500)" in m for m in logs), logs
+        line = next(m for m in logs if m.startswith("reddit: "))
+        assert line.count(f"r/{SUBS[0]}:") == 1 and f"errors: r/{SUBS[0]}: RuntimeError (HTTP 500)" in line, line
+        assert line.startswith(f"reddit: {len(items)} posts from {len(SUBS) - 1} subreddits"), line
         assert note is None and items, "the other subreddits still count"
     with tempfile.TemporaryDirectory() as d:                  # a 404 is not transient: no retry
         fake, items, note, logs = _flaky_fetch(d, 404, 5)
         assert fake.fails == 1, fake.fails
         assert any(f"errors: r/{SUBS[0]}: RuntimeError (HTTP 404)" in m for m in logs), logs
+
+
+def test_failure_whose_retry_the_cap_blocks_is_still_reported():
+    with tempfile.TemporaryDirectory() as d, Env(d, used=B.HOST_BUDGET - len(SUBS) - 1) as e:   # cap = page 1 of each + robots
+        e.fake = U.requests.get = FlakyArctic(SUBS[0], 503, 5, deep=5)
+        logs = []
+        items, note = e.fetch(at(21, 20), log=logs.append)
+        line = next(m for m in logs if m.startswith("reddit: "))
+        assert fake_fails(e) == 1 and "stopped at the run cap" in line, line
+        assert line.count(f"r/{SUBS[0]}:") == 1 and f"r/{SUBS[0]}: RuntimeError (HTTP 503)" in line, line
+        assert U.host_count(B.ARCTIC_HOST) <= B.HOST_BUDGET
+
+
+def fake_fails(e):
+    return e.fake.fails
 
 
 def test_daily_drop_budget_unchanged():
