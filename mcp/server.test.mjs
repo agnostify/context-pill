@@ -775,6 +775,19 @@ test("E-MCP4: a multi-word zero match suggests up to two single words that match
     '\nTry instead: search_claims {"query":"bedrock"} (1 match)');
   // the counts are what that search returns
   assert.match((await tool(ledgerFeed(), "search_claims", { query: "fast" })).text, /\n2 claim\(s\) match "fast"/);
+  // an id-shaped word is never suggested: searched alone it is an exact-id lookup, not a word search
+  const idLedger = { claims: [
+    { id: "2026-11-01-aaaa", date: "2026-11-01", claim: "Owner claim", category: "release", source_id: "s", evidence: [] },
+    { id: "x1", date: "2026-11-02", claim: "Mentions 2026-11-01-aaaa once", category: "release", source_id: "s", evidence: [] },
+    { id: "x2", date: "2026-11-03", claim: "Also mentions 2026-11-01-aaaa", category: "release", source_id: "s", evidence: [] },
+  ], removed: [{ id: "2026-11-05-dead1234", date: "2026-11-05", reason: "dup" }] };
+  const idFeed = () => feed({}, { "ledger/claims.json": idLedger });
+  for (const query of ["2026-11-01-aaaa zzz", "zzz 2026-11-05-dead1234"]) {
+    const r = await tool(idFeed(), "search_claims", { query });
+    assert.ok(r.text.endsWith(NO_MATCH + GET_LATEST_HINT), query);
+  }
+  assert.ok((await tool(idFeed(), "search_claims", { query: "2026-11-01-aaaa mentions zzz" })).text
+    .endsWith(NO_MATCH + '\nTry instead: search_claims {"query":"mentions"} (2 matches)'));
 });
 
 test("E-MCP4: no single word matches, or a one-word query, points to get_latest for the last two weeks", async () => {

@@ -382,12 +382,16 @@ function claimText(c) {
 const COMMON_WORDS = new Set(("a an the is are was were be been do does did has have had of on in at to for with by from and or " +
   "it its this that there what when which who how can will yet now any about").split(" "));
 
+// Text shaped like one of our claim ids: a date, then a short code.
+const ID_SHAPE = /^\d{4}-\d{2}-\d{2}-[0-9a-z]{4,40}$/;
+
 // A next step for a search_claims query that matched nothing. For a query of two or more searched words, up to two of
 // those words (skipping common words and words under three characters) that match on their own, most matches first,
 // then in query order. When none does, or the query was one word, the get_latest call for the last two weeks.
 function zeroMatchHint(ledger, ws) {
   const tries = ws.length < 2 ? [] : ws
-    .filter((w) => !COMMON_WORDS.has(w) && [...w].length >= 3)
+    // An id-shaped word is left out: searched alone it takes the exact-id path, so a word-search count would be wrong.
+    .filter((w) => !COMMON_WORDS.has(w) && [...w].length >= 3 && !ID_SHAPE.test(w))
     .map((w, i) => ({ w, i, n: ledger.claims.filter((c) => matches(claimText(c), [w])).length }))
     .filter((t) => t.n > 0)
     .sort((a, b) => b.n - a.n || a.i - b.i)
@@ -424,7 +428,7 @@ async function callTool(name, rawArgs, fetchText, now) {
     // Only text shaped like our ids (a date, then a short code) takes this path, so a feed row with an id such as
     // "claude" can never capture an ordinary search.
     const typed = fold(args.query).trim().replace(/^id:\s*/, "");
-    const asId = /^\d{4}-\d{2}-\d{2}-[0-9a-z]{4,40}$/.test(typed) ? typed : "";
+    const asId = ID_SHAPE.test(typed) ? typed : "";
     const byId = asId ? ledger.claims.filter((c) => typeof c.id === "string" && fold(c.id) === asId) : [];
     const gone = byId.length || !asId ? undefined : list(ledger.removed).find((r) => typeof obj(r).id === "string" && fold(r.id) === asId);
     if (byId.length || gone) ignored = [];
