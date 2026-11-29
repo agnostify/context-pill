@@ -382,6 +382,20 @@ function claimText(c) {
 const COMMON_WORDS = new Set(("a an the is are was were be been do does did has have had of on in at to for with by from and or " +
   "it its this that there what when which who how can will yet now any about").split(" "));
 
+// A next step for a search_claims query that matched nothing. For a query of two or more searched words, up to two of
+// those words (skipping common words and words under three characters) that match on their own, most matches first,
+// then in query order. When none does, or the query was one word, the get_latest call for the last two weeks.
+function zeroMatchHint(ledger, ws) {
+  const tries = ws.length < 2 ? [] : ws
+    .filter((w) => !COMMON_WORDS.has(w) && [...w].length >= 3)
+    .map((w, i) => ({ w, i, n: ledger.claims.filter((c) => matches(claimText(c), [w])).length }))
+    .filter((t) => t.n > 0)
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .slice(0, 2);
+  if (!tries.length) return `\nOr call get_latest ${JSON.stringify({ days: 14 })} to scan the last two weeks.`;
+  return tries.map((t) => `\nTry instead: search_claims ${JSON.stringify({ query: t.w })} (${t.n} ${t.n === 1 ? "match" : "matches"})`).join("");
+}
+
 // ---------- tools
 // Returns { text, results }: results is the number of rows returned to the caller.
 async function callTool(name, rawArgs, fetchText, now) {
@@ -458,7 +472,8 @@ async function callTool(name, rawArgs, fetchText, now) {
     const text = `${WARNING}\n\n${hits.length} claim(s) match "${oneLine(args.query, 80)}" in the ledger (${ledger.claims.length} claims total).` +
       (hits.length <= limit ? "" : tiered ? ` Showing ${limit}: claims containing the searched words exactly as typed come first, then claims found through another spelling, newest first within each group.` : ` Showing the ${limit} newest.`) +
       (ignored.length ? `\nIgnored common words: ${ignored.join(", ")}.` : "") +
-      (hits.length ? `\n\n${body}` : gone ? `\nThat id belongs to an item removed from the ledger (${oneLine(gone.date, 20) ? `dated ${oneLine(gone.date, 20)}` : "no date recorded"}). Reason on record: ${oneLine(gone.reason, 300) || "none"}. Removed items keep only an id, date and reason. A removal does not show whether the claim was true or false.` : "\nNo claim in the ledger matches. Context Pill may not have covered it, or the item was removed (removed items keep only an id, date and reason). Either way, that says nothing about whether the claim is true.");
+      (hits.length ? `\n\n${body}` : gone ? `\nThat id belongs to an item removed from the ledger (${oneLine(gone.date, 20) ? `dated ${oneLine(gone.date, 20)}` : "no date recorded"}). Reason on record: ${oneLine(gone.reason, 300) || "none"}. Removed items keep only an id, date and reason. A removal does not show whether the claim was true or false.` : "\nNo claim in the ledger matches. Context Pill may not have covered it, or the item was removed (removed items keep only an id, date and reason). Either way, that says nothing about whether the claim is true." +
+        zeroMatchHint(ledger, ws));
     return { text, results: Math.min(hits.length, limit) };
   }
   if (name === "list_sources") {
