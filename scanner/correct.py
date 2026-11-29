@@ -3,7 +3,10 @@ Usage: python -m scanner.correct <claim-id> --reason "..." [--date YYYY-MM-DD]
 - The claim's state always becomes "corrected".
 - Pending claim: closed, never scored. Resolved within the last 90 days: its credit is reversed and the source gets beta +1
   dated today. Resolved earlier: no trust change.
-The claim is also labeled corrected in the ledger; remove it from published files with scanner.remove if needed."""
+- Resolved with outcome "bad" (the re-check already found it wrong): no trust change, since the source already took its beta +1
+  at resolution. Record it to give the claim state "corrected" and say what the source shows now (if it could be read).
+The claim is also labeled corrected in the ledger; remove it from published files with scanner.remove if needed.
+If the claim was accurate when published and the source later changed its own numbers or method, use scanner.supersede instead."""
 import json, sys, datetime as dt
 from pathlib import Path
 
@@ -19,12 +22,18 @@ def main(argv):
     c = next((c for c in ledger["claims"] if c["id"] == cid), None)
     if not c:
         print(f"no claim {cid}"); return 1
+    if c.get("state") == "superseded":
+        print(f"{cid} is superseded (the source changed it on {c['source_change'].get('changed_on')}); nothing done"); return 1
     if c.get("state") == "corrected":
         print(f"{cid} is already corrected ({c.get('correction', {}).get('on')}); nothing done"); return 1
     prev = c.get("state")
     c["correction"] = {"on": today.isoformat(), "reason": reason, "state_before": prev}
     c["state"] = "corrected"                       # never "pending" again, so it can't earn credit at resolution
-    if prev == "pending":
+    if c.get("scorable") is False or c.get("category") == "take":
+        effect = "attribution corrected without changing trust" if c.get("category") == "take" else "no trust change"
+    elif prev == "resolved" and c.get("outcome") == "bad":
+        effect = "no trust change (already scored bad at its re-check)"
+    elif prev == "pending":
         effect = "pending claim closed as corrected: it will never be scored"
     elif prev == "resolved" and c.get("resolved_on") and (today - dt.date.fromisoformat(c["resolved_on"])).days <= 90:
         c["reversed_on"] = today.isoformat(); effect = "trust credit reversed, beta +1"

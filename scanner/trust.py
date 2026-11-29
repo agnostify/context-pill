@@ -15,7 +15,8 @@ RECHECK_DAYS = 14
 T1_LB, T2_LB, DROP_MEAN, MIN_RESOLVED = 0.80, 0.65, 0.50, 15
 PROVISIONAL_DAYS = 14                            # no face-value publishing before day 15
 
-# outcome -> (alpha increment, beta increment)
+# outcome -> (alpha increment, beta increment). "inconclusive" and "source-changed" (scanner.supersede: accurate when published,
+# then the source changed its own numbers or method) have no entry, so they are never scored.
 WEIGHTS = {"good": (1.0, 0.0), "docs-verified": (0.5, 0.0), "partial": (0.5, 0.5), "bad": (0.0, 1.0)}
 
 
@@ -83,6 +84,35 @@ def posterior(events, today, decay=True, since=None):
         da, db = WEIGHTS[e["outcome"]]
         a += w * da; b += w * db
     return a, b
+
+
+def count_scorable(claims, source_id):
+    """Ledger claims from this source that still count toward trust.scorable_claims.
+    scanner.run writes this when it rescores and again after the day's claims land."""
+    return sum(1 for c in claims if c["source_id"] == source_id and c.get("scorable"))
+
+
+def set_scorable_claims(sources, claims):
+    """Set trust.scorable_claims from `claims` on every source that has a trust block.
+    scanner.remove does this after claims leave the ledger, and scanner.run after the day's claims land.
+    Returns True if any stored count changed."""
+    changed = False
+    for s in sources:
+        t = s.get("trust")
+        if not t or not s.get("id"):
+            continue
+        n = count_scorable(claims, s["id"])
+        if t.get("scorable_claims") != n:
+            changed = True
+        t["scorable_claims"] = n
+    return changed
+
+
+def claim_events(claims, source_id):
+    """Scored ledger events for any trust rebuild, including legacy claims without a scorable field."""
+    return [{"date": c["resolved_on"], "outcome": c["outcome"], "reversed_on": c.get("reversed_on")}
+            for c in claims if c["source_id"] == source_id and c.get("scorable") is not False
+            and c.get("category") != "take" and c["state"] in ("resolved", "corrected") and c.get("outcome") in WEIGHTS]
 
 
 def score(source, events, today):

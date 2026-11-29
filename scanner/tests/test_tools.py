@@ -1,6 +1,6 @@
 """Tests for remove.py, correct.py, gate item rules and robots stop handling, on a self-contained fixture
 (never on the live drop, so an empty or held day can't break the daily run). Run: python -m scanner.tests.test_tools"""
-import json, shutil, subprocess, sys, tempfile, os
+import json, shutil, subprocess, sys, tempfile, os, datetime as dt
 from pathlib import Path
 from unittest import mock
 
@@ -31,6 +31,13 @@ r = run("scanner.correct", items[0]["id"], "--reason", "test"); assert r.returnc
 c = json.loads((tmp / "ledger" / "claims.json").read_text())["claims"][0]
 assert c["state"] == "corrected" and "reversed_on" not in c, c
 assert run("scanner.correct", items[0]["id"], "--reason", "again").returncode == 1
+# correct: a claim resolved "bad" becomes corrected with no trust change (no reversed_on: it already took its beta +1)
+led = json.loads((tmp / "ledger" / "claims.json").read_text())
+led["claims"][1].update(state="resolved", outcome="bad", resolved_on="2026-01-15"); (tmp / "ledger" / "claims.json").write_text(json.dumps(led))
+r = run("scanner.correct", items[1]["id"], "--reason", "source now says y", "--date", "2026-01-20"); assert r.returncode == 0, r.stdout + r.stderr
+c = json.loads((tmp / "ledger" / "claims.json").read_text())["claims"][1]
+assert c["state"] == "corrected" and "reversed_on" not in c and c["correction"]["state_before"] == "resolved", c
+assert "already scored bad" in (tmp / "CHANGELOG-sources.md").read_text()
 # remove --all (held day, includes the audited item): exit 0, audits kept and marked removed, archive empty
 r = run("scanner.remove", D, "--all", "--reason", "held: test"); assert r.returncode == 0, r.stdout + r.stderr
 led = json.loads((tmp / "ledger" / "claims.json").read_text())
@@ -142,12 +149,156 @@ def rebuild():
 r = run("scanner.correct", nid, "--reason", "test", "--date", D2); assert r.returncode == 0, r.stdout + r.stderr
 led = rebuild(); c = led["claims"][0]
 assert c["id"] == nid and c["state"] == "corrected" and c["correction"]["reason"] == "test", c
+# supersede: a same-day rebuild keeps the source change (state, outcome and record)
+r = run("scanner.supersede", nid, "--changed-on", D2, "--note", "index v2", "--date", D2); assert r.returncode == 0, r.stdout + r.stderr
+led = rebuild(); c = led["claims"][0]
+assert c["state"] == "superseded" and c["outcome"] == "source-changed" and c["source_change"]["note"] == "index v2", c
+assert c["source_change"]["correction_before"]["reason"] == "test" and "correction" not in c, c
+# resolution: a bad re-check the resolver flags as a source change keeps its outcome (and beta +1) and is flagged for review
+led["claims"].append(dict(c, id="2026-10-18-feedf00d", date="2026-10-18", state="pending", recheck_on=D2, claim="flag me"))
+for k in ("outcome", "resolved_on", "resolution_note", "source_change"): led["claims"][-1].pop(k)
+(tmp / "ledger" / "claims.json").write_text(json.dumps(led))
+with mock.patch.object(extract, "resolve", return_value={"2026-10-18-feedf00d": {"outcome": "bad", "source_urls": ["https://example.com/a"],
+                                                                                 "source_changed": True}}):
+    led = rebuild()
+f = next(x for x in led["claims"] if x["id"] == "2026-10-18-feedf00d")
+assert f["state"] == "resolved" and f["outcome"] == "bad" and f["source_change_flag"] == D2, f
+assert "flagged a possible source change" in (tmp / "CHANGELOG-sources.md").read_text()
+led["claims"] = [x for x in led["claims"] if x["id"] != f["id"]]; (tmp / "ledger" / "claims.json").write_text(json.dumps(led))
 # remove: a same-day rebuild doesn't republish a removed item
 r = run("scanner.remove", D2, nid, "--reason", "test"); assert r.returncode == 0, r.stdout + r.stderr
 led = rebuild()
 assert not led["claims"] and nid not in (tmp / "latest.md").read_text() and led["removed"][0]["id"] == nid, led
 aud = [x for x in led["audits"] if x["item_id"] == nid]
 assert len(aud) == 1 and aud[0]["removed"] and aud[0]["tier"] == "T1-seed" and aud[0]["verdict"] == "fail", led["audits"]
+# quarantine: claims resolved on D2 go back to pending (re-resolved a week later), trust is recomputed from the ledger, today's
+# changelog lines for them are dropped and the reason is recorded in WORK; other claims are left alone; a rerun changes nothing
+from scanner import trust  # noqa: E402
+def rc(n, **kw):
+    return {"id": f"2026-10-18-0000000{n}", "date": "2026-10-18", "category": "release", "claim": f"old {n}", "evidence": [], "scorable": True,
+            "source_id": "fx", "state": "resolved", "outcome": "good", "resolved_on": D2, "resolution_note": "Outcome: good.",
+            "recheck_on": "2026-11-01"} | kw
+qc = [rc(1), rc(2, outcome="docs-verified"), rc(3), rc(4, resolved_on="2026-10-31"), rc(5, state="pending", recheck_on="2026-11-03")]
+for k in ("outcome", "resolved_on", "resolution_note"): qc[4].pop(k)
+led = json.loads((tmp / "ledger" / "claims.json").read_text()); led["claims"] = qc
+(tmp / "ledger" / "claims.json").write_text(json.dumps(led))
+ev = lambda cs: [{"date": c["resolved_on"], "outcome": c["outcome"]} for c in cs if c["state"] == "resolved"]
+regq = yaml.safe_load((tmp / "sources.yaml").read_text())
+regq["sources"][0]["trust"] = trust.score(regq["sources"][0], ev(qc), dt.date(2026, 11, 1)) | {"items_seen_by_date": {D2: 1}, "items_seen": 1}
+(tmp / "sources.yaml").write_text(yaml.safe_dump(regq))
+keep_lines = f"- {D2}: Fixture source tier T1-seed -> T3\n- 2026-10-31: note on {qc[0]['id']}\n- {D2}: audit of {qc[2]['id']} (Fixture source): pass\n"
+(tmp / "CHANGELOG-sources.md").write_text("# Source changes\n" + keep_lines + f"- {D2}: line about {qc[0]['id']}\n- {D2}: and {qc[1]['id']}\n")
+qenv = dict(env, CP_WORK=str(work))
+qrun = lambda *a: subprocess.run([sys.executable, "-m", "scanner.quarantine", *a], cwd=tmp, env=qenv, capture_output=True, text=True)
+assert qrun(D2, qc[0]["id"]).returncode == 2                                         # --reason is required
+args = (D2, qc[0]["id"], qc[1]["id"], qc[3]["id"], qc[4]["id"], "--reason", "review: note credits a page that lacks part of the claim")
+r = qrun(*args); assert r.returncode == 0, r.stdout + r.stderr
+led = json.loads((tmp / "ledger" / "claims.json").read_text()); byid = {c["id"]: c for c in led["claims"]}
+for c in qc[:2]:
+    q = byid[c["id"]]
+    assert q["state"] == "pending" and q["recheck_on"] == "2026-11-08" and not {"outcome", "resolved_on", "resolution_note"} & set(q), q
+assert byid[qc[2]["id"]] == qc[2] and byid[qc[3]["id"]] == qc[3] and byid[qc[4]["id"]] == qc[4]      # not named / other date / pending
+s = yaml.safe_load((tmp / "sources.yaml").read_text())["sources"][0]
+want = trust.score(s, ev([qc[2], qc[3]]), dt.date(2026, 11, 1))
+assert s["trust"]["resolved_tips"] == 2 and s["trust"]["alpha"] == want["alpha"] and s["trust"]["tier"] == want["tier"], s["trust"]
+assert s["trust"]["items_seen_by_date"] == {D2: 1} and "research_criterion" in s["trust"], s["trust"]
+assert (tmp / "CHANGELOG-sources.md").read_text() == "# Source changes\n" + keep_lines
+qlog = json.loads((work / "raw" / D2 / "quarantine.json").read_text())
+assert len(qlog) == 1 and qlog[0]["ids"] == sorted([qc[0]["id"], qc[1]["id"]]) and qlog[0]["reason"].startswith("review:"), qlog
+snap = [(tmp / f).read_text() for f in ("ledger/claims.json", "sources.yaml", "CHANGELOG-sources.md")] + [(work / "raw" / D2 / "quarantine.json").read_text()]
+r = qrun(*args); assert r.returncode == 0, r.stdout + r.stderr                       # idempotent
+assert snap == [(tmp / f).read_text() for f in ("ledger/claims.json", "sources.yaml", "CHANGELOG-sources.md")] + [(work / "raw" / D2 / "quarantine.json").read_text()]
+# quarantine undoes what the blocked resolutions did to the source that day: the run.py tier, disable and recovery lines stay
+# (the changelog is append-only) and a dated "tier change reverted" line follows; a drop-rule disable from that day is lifted
+def qstate(outcomes, src=(), lines=()):
+    """Ledger of resolved claims [(resolved_on, outcome)], the source scored on them as run.py would, and run.py's changelog lines."""
+    cs = [rc(n, id=f"2026-10-1{n % 10}-{n:08d}", resolved_on=d, outcome=o) for n, (d, o) in enumerate(outcomes)]
+    l = json.loads((tmp / "ledger" / "claims.json").read_text()); l["claims"] = cs
+    (tmp / "ledger" / "claims.json").write_text(json.dumps(l))
+    sq = {k: v for k, v in regq["sources"][0].items() if not k.startswith("audit_demoted")} | {"seed": False, "enabled": True} | dict(src)
+    sq["trust"] = trust.score(sq, ev(cs), dt.date(2026, 11, 1)); sq["trust"].pop("audit_demoted")
+    (tmp / "sources.yaml").write_text(yaml.safe_dump({"sources": [sq]}))
+    (tmp / "CHANGELOG-sources.md").write_text("# Source changes\n" + "".join(f"- {D2}: {m}\n" for m in lines))
+    return cs, sq["trust"]
+def tline(prev, t):                                                                 # run.py's tier-change line
+    return f"Fixture source tier {prev} -> {t['tier']} (mean {t['trust_mean']}, LB10 {t['lb10']}, {t['resolved_tips']} resolved)"
+reverted = lambda ids: f"- {D2}: Fixture source tier change reverted (resolutions quarantined: {', '.join(sorted(ids))})\n"
+# 1. today's good resolution lifted the source T3 -> T2; quarantining it puts it back to T3
+cs, t = qstate([("2026-10-20", "good")] * 14 + [(D2, "good")]); assert t["tier"] == "T2", t
+lines = [tline("T3", t)]; qstate([("2026-10-20", "good")] * 14 + [(D2, "good")], lines=lines)
+r = qrun(D2, cs[-1]["id"], "--reason", "review"); assert r.returncode == 0, r.stdout + r.stderr
+s = yaml.safe_load((tmp / "sources.yaml").read_text())["sources"][0]
+assert s["trust"]["tier"] == "T3" and s["enabled"], s
+assert (tmp / "CHANGELOG-sources.md").read_text() == f"# Source changes\n- {D2}: {lines[0]}\n" + reverted([cs[-1]["id"]])
+# 2. today's bad resolution tripped the drop rule and disabled the source; quarantining it re-enables it at T3
+out = [("2026-10-20", "bad")] * 14 + [(D2, "bad")]
+lines = [tline("T3", {"tier": "drop", **{k: v for k, v in qstate(out)[1].items() if k != "tier"}}),
+         "Fixture source disabled: trust mean below 0.50 after 15+ resolved tips"]
+cs, t = qstate(out, {"enabled": False, "disabled_reason": f"dropped by trust rule on {D2}"}, lines); assert t["tier"] == "drop", t
+r = qrun(D2, cs[-1]["id"], "--reason", "review"); assert r.returncode == 0, r.stdout + r.stderr
+s = yaml.safe_load((tmp / "sources.yaml").read_text())["sources"][0]
+assert s["trust"]["tier"] == "T3" and s["enabled"] is True and "disabled_reason" not in s, s
+assert (tmp / "CHANGELOG-sources.md").read_text() == "# Source changes\n" + "".join(f"- {D2}: {m}\n" for m in lines) + reverted([cs[-1]["id"]])
+# a disable from another day is not lifted, and no line is written when nothing changes back
+cs, t = qstate([("2026-10-20", "bad")] * 14 + [(D2, "bad")], {"enabled": False, "disabled_reason": "dropped by trust rule on 2026-10-25"})
+r = qrun(D2, cs[-1]["id"], "--reason", "review"); assert r.returncode == 0, r.stdout + r.stderr
+s = yaml.safe_load((tmp / "sources.yaml").read_text())["sources"][0]
+assert s["enabled"] is False and s["trust"]["tier"] == "T3", s
+assert reverted([cs[-1]["id"]]) in (tmp / "CHANGELOG-sources.md").read_text()          # tier drop -> T3 changed back
+cs, t = qstate([("2026-10-20", "good")] * 3 + [(D2, "good")])
+r = qrun(D2, cs[-1]["id"], "--reason", "review"); assert r.returncode == 0, r.stdout + r.stderr
+assert (tmp / "CHANGELOG-sources.md").read_text() == "# Source changes\n"                  # T3 -> T3: nothing to revert
+# 3. today's resolutions earned back an audit demotion; without them the source is demoted again
+out = [("2026-10-20", "good")] * 10 + [(D2, "good")] * 10
+demoted = {"audit_demoted": True, "audit_demoted_on": "2026-10-17"}
+assert not trust.score(demoted, ev([rc(0, resolved_on=d, outcome=o) for d, o in out]), dt.date(2026, 11, 1))["audit_demoted"]
+cs, t = qstate(out, {"audit_demoted": False, "audit_demoted_on": "2026-10-17"},
+               ["Fixture source recovered from audit demotion (15+ resolved since, LB10 >= 0.80)"])
+r = qrun(D2, *[c["id"] for c in cs[10:]], "--reason", "review"); assert r.returncode == 0, r.stdout + r.stderr
+s = yaml.safe_load((tmp / "sources.yaml").read_text())["sources"][0]
+assert s["audit_demoted"] is True and s["trust"]["tier"] == "T2-provisional", s
+assert (tmp / "CHANGELOG-sources.md").read_text().endswith(reverted([c["id"] for c in cs[10:]])), (tmp / "CHANGELOG-sources.md").read_text()
+# supersede: accurate when published, then the source changed its own numbers. A "bad" re-check (already corrected) becomes
+# source-changed/superseded, its beta +1 is undone (trust recomputed as if it was never scored), and it can't be corrected again
+srun = lambda *a: subprocess.run([sys.executable, "-m", "scanner.supersede", *a], cwd=tmp, env=qenv, capture_output=True, text=True)
+cs, t = qstate([("2026-10-20", "good")] * 4 + [(D2, "bad")]); bid = cs[-1]["id"]
+l = json.loads((tmp / "ledger" / "claims.json").read_text())
+l["claims"][-1].update(state="corrected", resolution_note="Outcome: bad. Source: https://example.com/a",
+                       correction={"on": "2026-11-05", "reason": "page now shows 46", "state_before": "resolved"})
+(tmp / "ledger" / "claims.json").write_text(json.dumps(l))
+arch_snap = {p: p.read_text() for p in (tmp / "daily").rglob("*.*")}; assert arch_snap and (tmp / "latest.json").exists()
+assert srun(bid, "--note", "x").returncode == 2                                              # --changed-on is required
+assert srun(bid, "--changed-on", "2026-10-01", "--note", "x", "--date", "2026-11-21").returncode == 1   # before the claim's date
+r = srun(bid, "--changed-on", "2026-10-27", "--note", "Oct 23 launch · Oct 27 index update (v5)", "--date", "2026-11-21")
+assert r.returncode == 0, r.stdout + r.stderr
+c = next(x for x in json.loads((tmp / "ledger" / "claims.json").read_text())["claims"] if x["id"] == bid)
+assert c["state"] == "superseded" and c["outcome"] == "source-changed" and "correction" not in c, c
+assert {p: p.read_text() for p in (tmp / "daily").rglob("*.*")} == arch_snap                # archives stay as published
+assert c["resolution_note"] == "Outcome: source-changed. Source: https://example.com/a", c
+sc = c["source_change"]
+assert sc["changed_on"] == "2026-10-27" and sc["note"].startswith("Oct 23 launch") and sc["now_shows"] == "page now shows 46", sc
+assert sc["outcome_before"] == "bad" and sc["state_before"] == "corrected" and sc["correction_before"]["on"] == "2026-11-05", sc
+s = yaml.safe_load((tmp / "sources.yaml").read_text())["sources"][0]
+want = trust.score(s, ev(cs[:4]), dt.date(2026, 11, 21))
+assert s["trust"]["resolved_tips"] == 4 and s["trust"]["beta"] == want["beta"] and s["trust"]["alpha"] == want["alpha"], (s["trust"], want)
+assert s["trust"]["beta"] < t["beta"] + 1e-9 and s["trust"]["resolved_tips"] == t["resolved_tips"] - 1, (s["trust"], t)
+assert "source changed on " + bid in (tmp / "CHANGELOG-sources.md").read_text() and "-> superseded" in (tmp / "CHANGELOG-sources.md").read_text()
+assert srun(bid, "--changed-on", "2026-10-27", "--note", "again", "--date", "2026-11-21").returncode == 1   # already superseded
+assert run("scanner.correct", bid, "--reason", "x").returncode == 1                                  # not a wrong claim
+# a pending claim superseded before its re-check is closed and never scored
+cs, t = qstate([("2026-10-20", "good")] * 2); p = dict(cs[0], id="2026-10-18-0000beef", state="pending")
+for k in ("outcome", "resolved_on", "resolution_note"): p.pop(k)
+l = json.loads((tmp / "ledger" / "claims.json").read_text()); l["claims"].append(p); (tmp / "ledger" / "claims.json").write_text(json.dumps(l))
+r = srun(p["id"], "--changed-on", "2026-10-19", "--note", "v2", "--date", "2026-11-21"); assert r.returncode == 0, r.stdout + r.stderr
+c = next(x for x in json.loads((tmp / "ledger" / "claims.json").read_text())["claims"] if x["id"] == p["id"])
+assert c["state"] == "superseded" and c["source_change"]["state_before"] == "pending" and "outcome_before" not in c["source_change"], c
+assert yaml.safe_load((tmp / "sources.yaml").read_text())["sources"][0]["trust"]["resolved_tips"] == 2
+# a drop the superseded bad claim caused is lifted (the daily run never rescores a disabled source)
+cs, t = qstate([("2026-10-20", "good")] * 1 + [("2026-10-20", "bad")] * 13 + [(D2, "bad")], {"enabled": False, "disabled_reason": "dropped by trust rule on 2026-11-01"})
+assert t["tier"] == "drop", t
+r = srun(cs[1]["id"], "--changed-on", "2026-10-19", "--note", "v2", "--date", "2026-11-21"); assert r.returncode == 0, r.stdout + r.stderr
+s = yaml.safe_load((tmp / "sources.yaml").read_text())["sources"][0]
+assert s["trust"]["resolved_tips"] == 14 and s["trust"]["tier"] == "T3" and s["enabled"] is True and "disabled_reason" not in s, s
 # gemini: CP_GEMINI_FROM can't move the start before Oct 23
 vid = [{"kind": "youtube", "url": "https://www.youtube.com/watch?v=x"}]
 with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "fixture", "CP_GEMINI_APPROVED": "1", "CP_GEMINI_FROM": "2026-10-16"}), \
@@ -166,6 +317,41 @@ with mock.patch.dict(os.environ, env), mock.patch.object(extract.requests, "post
 assert post.call_count == 1, post.call_count
 assert any("HTTP 404" in m and extract.GEMINI_DEFAULT_MODEL in m and "GEMINI_MODEL" in m for m in logs), logs
 assert all("404" in v["video_status"] for v in vids), vids
+# remove: trust.scorable_claims is recounted from the ledger after one id and after --all.
+# A non-scorable claim (removed or not) does not count; an older claim that stays does.
+D3 = "2026-01-03"
+def tblock(n):
+    return {"tier": "T3", "trust_mean": 0.5, "lb10": 0.2, "resolved_tips": 0, "research_criterion": "x", "scorable_claims": n}
+reg_sc = {"sources": [
+    {"id": "oa", "name": "OpenAI", "home_url": "https://openai.com", "enabled": True, "seed": False, "trust": tblock(3)},
+    {"id": "sw", "name": "Simon Willison", "home_url": "https://simonwillison.net", "enabled": True, "seed": False, "trust": tblock(2)},
+    {"id": "bare", "name": "No trust yet", "home_url": "https://example.com", "enabled": False}]}
+(tmp / "sources.yaml").write_text(yaml.safe_dump(reg_sc))
+def day_item(n, sid, scorable=True):
+    d = item(n); d.update(id=f"{D3}-{n:08d}", date=D3, scorable=scorable, claim=f"{'claim' if scorable else 'opinion'} {sid} {n}")
+    d["source"] = {"id": sid, "name": sid, "home_url": "https://example.com", "tier": "T3", "trust_mean": 0.5, "lb10": 0.2, "seed": False}
+    return d
+day = [day_item(1, "oa"), day_item(2, "oa"), day_item(3, "oa", False), day_item(4, "sw")]
+old = [{"id": "2026-01-01-00000005", "date": "2026-01-01", "source_id": "oa", "scorable": True, "claim": "older oa"},
+       {"id": "2026-01-01-00000006", "date": "2026-01-01", "source_id": "oa", "scorable": False, "claim": "older opinion"},
+       {"id": "2026-01-01-00000007", "date": "2026-01-01", "source_id": "sw", "scorable": True, "claim": "older sw"}]
+render.write(tmp, D3, 80, day, {s["id"]: s for s in reg_sc["sources"]}, 4, 2, write_latest=False)
+(tmp / "ledger" / "claims.json").write_text(json.dumps({"claims": [dict(d, source_id=d["source"]["id"]) for d in day] + old, "audits": []}))
+def fresh(sid):
+    cs = json.loads((tmp / "ledger" / "claims.json").read_text())["claims"]
+    return sum(1 for c in cs if c["source_id"] == sid and c.get("scorable"))
+def stored():
+    return {s["id"]: (s.get("trust") or {}).get("scorable_claims") for s in yaml.safe_load((tmp / "sources.yaml").read_text())["sources"]}
+assert stored()["oa"] == fresh("oa") == 3 and stored()["sw"] == fresh("sw") == 2 and stored()["bare"] is None
+r = run("scanner.remove", D3, day[0]["id"], "--reason", "test"); assert r.returncode == 0, r.stdout + r.stderr
+got = stored()
+assert got["oa"] == 2 and got["oa"] == fresh("oa") and got["oa"] == 3 - 1, got   # one scorable claim left the ledger
+assert got["sw"] == 2 and got["sw"] == fresh("sw") and got["bare"] is None, got   # untouched source, and the opinion still does not count
+r = run("scanner.remove", D3, "--all", "--reason", "held: test"); assert r.returncode == 0, r.stdout + r.stderr
+got = stored()
+assert got["oa"] == fresh("oa") == 1 and got["sw"] == fresh("sw") == 1, got      # only the older scorable claims remain
+assert json.loads((tmp / "daily" / "2026" / "01" / f"{D3}.json").read_text())["items"] == []
+assert run("scanner.remove", D3, "--all").returncode == 0 and stored() == got     # empty day: counts stay at the recount
 shutil.rmtree(tmp.parent)
 # health flags: thin day, one source dominating, a source gone quiet (review only, never blocks)
 srcs_h = {"a": {"name": "A", "enabled": True, "feeds": [{}], "trust": {"items_seen_by_date": {"2026-10-24": 3}}},

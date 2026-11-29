@@ -27,15 +27,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
+    alpha: 6.313
     beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
-    lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    trust_mean: 0.759
+    lb10: 0.563
+    lb10_basis: decayed
+    resolved_tips: 6
     tier: T1-seed
-    research_criterion: 'main claim checked against one primary or independent source (provisional: first 14 days); plus the random full audit'
-    updated: '2026-10-29'
+    research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
+      full audit'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-19': 1
       '2026-10-23': 1
@@ -43,8 +44,22 @@ sources:
       '2026-10-26': 1
       '2026-10-27': 1
       '2026-10-29': 1
-    items_seen: 6
-    scorable_claims: 11
+      '2026-11-02': 1
+      '2026-11-03': 1
+      '2026-11-04': 1
+      '2026-11-05': 1
+      '2026-11-07': 1
+      '2026-11-10': 1
+      '2026-11-11': 1
+      '2026-11-12': 1
+      '2026-11-13': 1
+      '2026-11-19': 1
+      '2026-11-20': 1
+      '2026-11-21': 1
+      '2026-11-23': 1
+      '2026-11-24': 2
+    items_seen: 21
+    scorable_claims: 15
 - id: dario
   name: Dario Amodei (essays)
   home_url: https://darioamodei.com
@@ -75,8 +90,9 @@ sources:
     lb10_basis: undecayed-12mo (low volume)
     resolved_tips: 0
     tier: T1-seed
-    research_criterion: 'main claim checked against one primary or independent source (provisional: first 14 days); plus the random full audit'
-    updated: '2026-10-29'
+    research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
+      full audit'
+    updated: '2026-11-28'
     items_seen_by_date: {}
     items_seen: 0
     scorable_claims: 0
@@ -84,6 +100,8 @@ sources:
   name: Anthropic
   home_url: https://www.anthropic.com
   kind: lab
+  take_paths:
+  - /engineering/
   seed: true
   enabled: true
   feeds:
@@ -109,15 +127,15 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
+    alpha: 15.874
     beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
-    lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
-    tier: T1-seed
-    research_criterion: 'main claim checked against one primary or independent source (provisional: first 14 days); plus the random full audit'
-    updated: '2026-10-29'
+    trust_mean: 0.888
+    lb10: 0.788
+    lb10_basis: decayed
+    resolved_tips: 20
+    tier: T2
+    research_criterion: main claim checked against one primary or independent source
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-16': 10
       '2026-10-19': 2
@@ -128,8 +146,22 @@ sources:
       '2026-10-27': 2
       '2026-10-28': 6
       '2026-10-29': 1
-    items_seen: 90
-    scorable_claims: 22
+      '2026-11-02': 3
+      '2026-11-03': 2
+      '2026-11-04': 1
+      '2026-11-05': 1
+      '2026-11-06': 2
+      '2026-11-07': 4
+      '2026-11-10': 4
+      '2026-11-13': 3
+      '2026-11-17': 10
+      '2026-11-19': 4
+      '2026-11-20': 4
+      '2026-11-21': 1
+      '2026-11-24': 5
+      '2026-11-26': 1
+    items_seen: 135
+    scorable_claims: 61
 - id: openai
   name: OpenAI (and Sam Altman's blog)
   home_url: https://openai.com
@@ -162,15 +194,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
-    beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
-    lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    alpha: 7.94
+    beta: 3.286
+    trust_mean: 0.707
+    lb10: 0.529
+    lb10_basis: decayed
+    resolved_tips: 9
     tier: T1-seed
-    research_criterion: 'main claim checked against one primary or independent source (provisional: first 14 days); plus the random full audit'
-    updated: '2026-10-29'
+    research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
+      full audit'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-16': 7
       '2026-10-17': 2
@@ -182,8 +215,28 @@ sources:
       '2026-10-27': 19
       '2026-10-28': 17
       '2026-10-29': 6
-    items_seen: 87
-    scorable_claims: 11
+      '2026-11-02': 2
+      '2026-11-03': 9
+      '2026-11-04': 10
+      '2026-11-05': 14
+      '2026-11-06': 10
+      '2026-11-07': 3
+      '2026-11-08': 1
+      '2026-11-10': 13
+      '2026-11-11': 20
+      '2026-11-12': 12
+      '2026-11-13': 10
+      '2026-11-17': 7
+      '2026-11-18': 15
+      '2026-11-19': 8
+      '2026-11-20': 10
+      '2026-11-21': 7
+      '2026-11-24': 25
+      '2026-11-26': 6
+      '2026-11-27': 1
+      '2026-11-28': 1
+    items_seen: 271
+    scorable_claims: 37
 - id: deepmind
   name: Google DeepMind / Google AI
   home_url: https://deepmind.google
@@ -215,15 +268,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
+    alpha: 6.635
     beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
-    lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    trust_mean: 0.768
+    lb10: 0.578
+    lb10_basis: decayed
+    resolved_tips: 8
     tier: T1-seed
-    research_criterion: 'main claim checked against one primary or independent source (provisional: first 14 days); plus the random full audit'
-    updated: '2026-10-29'
+    research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
+      full audit'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-16': 2
       '2026-10-17': 1
@@ -237,8 +291,25 @@ sources:
       '2026-10-27': 2
       '2026-10-28': 5
       '2026-10-29': 1
-    items_seen: 19
-    scorable_claims: 8
+      '2026-11-01': 1
+      '2026-11-02': 1
+      '2026-11-03': 2
+      '2026-11-04': 2
+      '2026-11-05': 2
+      '2026-11-06': 2
+      '2026-11-10': 2
+      '2026-11-11': 6
+      '2026-11-12': 4
+      '2026-11-13': 2
+      '2026-11-17': 2
+      '2026-11-19': 7
+      '2026-11-20': 6
+      '2026-11-21': 1
+      '2026-11-22': 1
+      '2026-11-23': 1
+      '2026-11-24': 8
+    items_seen: 69
+    scorable_claims: 33
 - id: karpathy
   name: Andrej Karpathy
   home_url: https://karpathy.ai
@@ -273,11 +344,13 @@ sources:
     lb10_basis: undecayed-12mo (low volume)
     resolved_tips: 0
     tier: T1-seed
-    research_criterion: 'main claim checked against one primary or independent source (provisional: first 14 days); plus the random full audit'
-    updated: '2026-10-29'
-    items_seen_by_date: {}
-    items_seen: 0
-    scorable_claims: 0
+    research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
+      full audit'
+    updated: '2026-11-28'
+    items_seen_by_date:
+      '2026-11-01': 1
+    items_seen: 1
+    scorable_claims: 2
 - id: simonw
   name: Simon Willison
   home_url: https://simonwillison.net
@@ -300,15 +373,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
-    beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
+    alpha: 4.089
+    beta: 2.841
+    trust_mean: 0.59
+    lb10: 0.37
     lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    resolved_tips: 4
     tier: T1-seed
-    research_criterion: 'main claim checked against one primary or independent source (provisional: first 14 days); plus the random full audit'
-    updated: '2026-10-29'
+    research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
+      full audit'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-16': 2
       '2026-10-17': 1
@@ -323,8 +397,30 @@ sources:
       '2026-10-27': 3
       '2026-10-28': 2
       '2026-10-29': 3
-    items_seen: 25
-    scorable_claims: 5
+      '2026-11-01': 2
+      '2026-11-02': 2
+      '2026-11-03': 4
+      '2026-11-04': 1
+      '2026-11-05': 1
+      '2026-11-06': 1
+      '2026-11-07': 1
+      '2026-11-08': 1
+      '2026-11-10': 7
+      '2026-11-11': 1
+      '2026-11-12': 5
+      '2026-11-13': 1
+      '2026-11-17': 5
+      '2026-11-19': 4
+      '2026-11-20': 2
+      '2026-11-21': 2
+      '2026-11-22': 1
+      '2026-11-23': 1
+      '2026-11-24': 6
+      '2026-11-26': 3
+      '2026-11-27': 2
+      '2026-11-28': 1
+    items_seen: 79
+    scorable_claims: 29
 - id: ray
   name: Ray Fu (RayCFU)
   home_url: https://www.raycfu.com
@@ -359,23 +455,38 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
-    beta: 2.0
+    alpha: 2.867
+    beta: 2.867
     trust_mean: 0.5
-    lb10: 0.196
+    lb10: 0.247
     lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    resolved_tips: 2
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-23': 1
       '2026-10-24': 2
       '2026-10-28': 2
       '2026-10-29': 1
-    items_seen: 6
-    scorable_claims: 2
+      '2026-11-02': 1
+      '2026-11-03': 1
+      '2026-11-05': 2
+      '2026-11-07': 2
+      '2026-11-08': 1
+      '2026-11-10': 1
+      '2026-11-11': 2
+      '2026-11-12': 3
+      '2026-11-13': 2
+      '2026-11-18': 3
+      '2026-11-19': 1
+      '2026-11-23': 1
+      '2026-11-26': 3
+      '2026-11-27': 2
+      '2026-11-28': 1
+    items_seen: 32
+    scorable_claims: 11
 - id: latentspace
   name: Latent Space (swyx)
   home_url: https://www.latent.space
@@ -398,16 +509,15 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
-    beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
-    lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
-    tier: T3
-    research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
-      left out or listed as not recommended
-    updated: '2026-10-29'
+    alpha: 11.453
+    beta: 2.845
+    trust_mean: 0.801
+    lb10: 0.661
+    lb10_basis: decayed
+    resolved_tips: 15
+    tier: T2
+    research_criterion: main claim checked against one primary or independent source
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-16': 2
       '2026-10-17': 1
@@ -418,8 +528,27 @@ sources:
       '2026-10-27': 1
       '2026-10-28': 4
       '2026-10-29': 2
-    items_seen: 19
-    scorable_claims: 16
+      '2026-11-01': 1
+      '2026-11-03': 3
+      '2026-11-05': 2
+      '2026-11-06': 1
+      '2026-11-07': 2
+      '2026-11-10': 2
+      '2026-11-11': 4
+      '2026-11-12': 2
+      '2026-11-13': 2
+      '2026-11-17': 3
+      '2026-11-18': 1
+      '2026-11-19': 1
+      '2026-11-20': 2
+      '2026-11-21': 2
+      '2026-11-24': 1
+      '2026-11-25': 1
+      '2026-11-26': 2
+      '2026-11-27': 1
+      '2026-11-28': 2
+    items_seen: 54
+    scorable_claims: 22
 - id: mollick
   name: Ethan Mollick (One Useful Thing)
   home_url: https://www.oneusefulthing.org
@@ -451,9 +580,10 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
-    items_seen_by_date: {}
-    items_seen: 0
+    updated: '2026-11-28'
+    items_seen_by_date:
+      '2026-11-10': 1
+    items_seen: 1
     scorable_claims: 0
 - id: huggingface
   name: Hugging Face Blog
@@ -476,16 +606,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
+    alpha: 7.184
     beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
-    lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    trust_mean: 0.782
+    lb10: 0.601
+    lb10_basis: decayed
+    resolved_tips: 7
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-20': 1
       '2026-10-22': 5
@@ -493,8 +623,21 @@ sources:
       '2026-10-24': 1
       '2026-10-28': 2
       '2026-10-29': 2
-    items_seen: 13
-    scorable_claims: 7
+      '2026-11-03': 1
+      '2026-11-04': 2
+      '2026-11-05': 2
+      '2026-11-06': 2
+      '2026-11-07': 1
+      '2026-11-10': 2
+      '2026-11-11': 1
+      '2026-11-13': 1
+      '2026-11-19': 3
+      '2026-11-24': 2
+      '2026-11-25': 1
+      '2026-11-26': 4
+      '2026-11-27': 1
+    items_seen: 36
+    scorable_claims: 29
 - id: cursor
   name: Cursor Changelog
   home_url: https://cursor.com/changelog
@@ -516,16 +659,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
+    alpha: 2.406
     beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
+    trust_mean: 0.546
+    lb10: 0.262
     lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    resolved_tips: 1
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-16': 1
     items_seen: 1
@@ -551,16 +694,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
-    beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
-    lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    alpha: 5.849
+    beta: 2.412
+    trust_mean: 0.708
+    lb10: 0.5
+    lb10_basis: decayed
+    resolved_tips: 6
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-19': 1
       '2026-10-20': 3
@@ -570,8 +713,23 @@ sources:
       '2026-10-27': 2
       '2026-10-28': 1
       '2026-10-29': 10
-    items_seen: 30
-    scorable_claims: 13
+      '2026-11-03': 3
+      '2026-11-04': 6
+      '2026-11-05': 2
+      '2026-11-06': 4
+      '2026-11-07': 4
+      '2026-11-10': 2
+      '2026-11-11': 5
+      '2026-11-12': 1
+      '2026-11-13': 4
+      '2026-11-17': 10
+      '2026-11-19': 6
+      '2026-11-20': 3
+      '2026-11-21': 4
+      '2026-11-24': 4
+      '2026-11-26': 1
+    items_seen: 89
+    scorable_claims: 40
 - id: fireship
   name: Fireship
   home_url: https://www.youtube.com/@Fireship
@@ -596,23 +754,33 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
+    alpha: 2.857
     beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
+    trust_mean: 0.588
+    lb10: 0.32
     lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    resolved_tips: 1
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-23': 1
       '2026-10-24': 1
       '2026-10-27': 1
       '2026-10-29': 1
-    items_seen: 4
-    scorable_claims: 1
+      '2026-11-04': 1
+      '2026-11-07': 1
+      '2026-11-10': 1
+      '2026-11-11': 1
+      '2026-11-13': 1
+      '2026-11-20': 1
+      '2026-11-21': 1
+      '2026-11-24': 1
+      '2026-11-26': 1
+      '2026-11-28': 1
+    items_seen: 14
+    scorable_claims: 3
 - id: aiexplained
   name: AI Explained
   home_url: https://www.youtube.com/@aiexplained-official
@@ -646,9 +814,12 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
-    items_seen_by_date: {}
-    items_seen: 0
+    updated: '2026-11-28'
+    items_seen_by_date:
+      '2026-11-03': 1
+      '2026-11-11': 1
+      '2026-11-20': 1
+    items_seen: 3
     scorable_claims: 0
 - id: interconnects
   name: Interconnects (Nathan Lambert)
@@ -671,16 +842,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.0
-    beta: 2.0
-    trust_mean: 0.5
-    lb10: 0.196
+    alpha: 4.143
+    beta: 2.429
+    trust_mean: 0.63
+    lb10: 0.408
     lb10_basis: undecayed-12mo (low volume)
-    resolved_tips: 0
+    resolved_tips: 3
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
+    updated: '2026-11-28'
     items_seen_by_date:
       '2026-10-18': 1
       '2026-10-25': 1
@@ -708,6 +879,50 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
+    alpha: 2.871
+    beta: 2.0
+    trust_mean: 0.589
+    lb10: 0.32
+    lb10_basis: undecayed-12mo (low volume)
+    resolved_tips: 1
+    tier: T3
+    research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
+      left out or listed as not recommended
+    updated: '2026-11-28'
+    items_seen_by_date:
+      '2026-10-20': 1
+      '2026-10-27': 1
+      '2026-11-03': 1
+      '2026-11-10': 1
+      '2026-11-17': 1
+      '2026-11-24': 1
+    items_seen: 6
+    scorable_claims: 2
+- id: google-ads-commerce
+  name: Google Ads & Commerce blog
+  home_url: https://blog.google/products/ads-commerce/
+  kind: vendor
+  seed: false
+  enabled: true
+  feeds:
+  - type: rss
+    url: https://blog.google/products/ads-commerce/rss/
+  research_criteria:
+  - Primary for whether its own ads/commerce product or policy change exists, and for its dates and markets
+  - Ad-performance, reach and 'AI-powered' results claims are 'vendor claim'
+  - AI-related entries only (AI Mode/AI Overviews ads, Gemini in Google Ads, agentic commerce)
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time; blog.google/robots.txt allows * and our
+      UA (re-checked Nov 1, 2026; first checked by the AI Search & Ads Brief, Oct 17, 2026)
+    terms: 'https://policies.google.com/terms: public RSS feed Google publishes for feed readers; we summarize in our words and link back (no
+      login, no bulk copying).'
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+  trust:
     alpha: 2.0
     beta: 2.0
     trust_mean: 0.5
@@ -717,12 +932,378 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-10-29'
+    updated: '2026-11-28'
     items_seen_by_date:
-      '2026-10-20': 1
-      '2026-10-27': 1
-    items_seen: 2
-    scorable_claims: 2
+      '2026-11-10': 1
+      '2026-11-12': 1
+      '2026-11-17': 1
+      '2026-11-19': 1
+      '2026-11-20': 1
+    items_seen: 5
+    scorable_claims: 1
+- id: google-search
+  name: Google Search blog (The Keyword)
+  home_url: https://blog.google/products/search/
+  kind: vendor
+  seed: false
+  enabled: true
+  feeds:
+  - type: rss
+    url: https://blog.google/products/search/rss/
+  research_criteria:
+  - Primary for whether its own Search / AI Mode feature exists and where it is rolling out
+  - Usage, quality and 'AI-powered' results claims are 'vendor claim'
+  - AI-related entries only (AI Mode, AI Overviews, Gemini in Search)
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time; blog.google/robots.txt allows * and our
+      UA (re-checked Nov 1, 2026; first checked by the AI Search & Ads Brief, Oct 17, 2026)
+    terms: 'https://policies.google.com/terms: public RSS feed published for syndication; we summarize and link back.'
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+  trust:
+    alpha: 2.0
+    beta: 2.0
+    trust_mean: 0.5
+    lb10: 0.196
+    lb10_basis: undecayed-12mo (low volume)
+    resolved_tips: 0
+    tier: T3
+    research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
+      left out or listed as not recommended
+    updated: '2026-11-28'
+    items_seen_by_date:
+      '2026-11-17': 2
+      '2026-11-21': 1
+    items_seen: 3
+    scorable_claims: 1
+- id: google-search-central
+  name: Google Search Central (blog + documentation updates)
+  home_url: https://developers.google.com/search
+  kind: vendor
+  seed: false
+  enabled: true
+  feeds:
+  - type: rss
+    url: https://developers.google.com/search/blog/feed.xml
+  - type: rss
+    url: https://developers.google.com/search/updates/search_docs_updates.rss
+  research_criteria:
+  - Primary for Google's own crawling, indexing and AI-feature guidance; a doc change is checked against the live doc page
+  - AI-related entries only (AI features in Search, Google-Extended / AI training controls, AI crawlers)
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time; developers.google.com/robots.txt allows
+      * and our UA (re-checked Nov 1, 2026; first checked by the AI Search & Ads Brief, Oct 17, 2026)
+    terms: 'https://developers.google.com/terms/site-terms: Google Developers content is CC BY 4.0; public feeds Google invites adding to a feed
+      reader. We attribute and link.'
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: Doc-updates feed entries link to a monthly anchor (search/updates#<month>-<year>), and fetch dedupes by URL, so only the first doc update
+    per month is ingested; the rest need a hand check of the updates page.
+  trust:
+    alpha: 2.0
+    beta: 2.0
+    trust_mean: 0.5
+    lb10: 0.196
+    lb10_basis: undecayed-12mo (low volume)
+    resolved_tips: 0
+    tier: T3
+    research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
+      left out or listed as not recommended
+    updated: '2026-11-28'
+    items_seen_by_date: {}
+    items_seen: 0
+    scorable_claims: 0
+- id: bcherny
+  name: Boris Cherny
+  home_url: https://borischerny.com
+  kind: expert
+  seed: false
+  enabled: true
+  take_byline: true
+  feeds:
+  - type: rss
+    url: https://borischerny.com/feed.xml
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: Created Claude Code.
+  trust:
+    alpha: 2.0
+    beta: 2.0
+    trust_mean: 0.5
+    lb10: 0.196
+    lb10_basis: undecayed-12mo (low volume)
+    resolved_tips: 0
+    tier: T3
+    research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
+      left out or listed as not recommended
+    updated: '2026-11-28'
+    items_seen_by_date: {}
+    items_seen: 0
+    scorable_claims: 0
+- id: mitsuhiko
+  name: Armin Ronacher
+  home_url: https://lucumr.pocoo.org
+  kind: expert
+  seed: false
+  enabled: true
+  take_byline: true
+  feeds:
+  - type: rss
+    url: https://lucumr.pocoo.org/feed.atom
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+  trust:
+    alpha: 2.0
+    beta: 2.0
+    trust_mean: 0.5
+    lb10: 0.196
+    lb10_basis: undecayed-12mo (low volume)
+    resolved_tips: 0
+    tier: T3
+    research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
+      left out or listed as not recommended
+    updated: '2026-11-28'
+    items_seen_by_date: {}
+    items_seen: 0
+    scorable_claims: 0
+- id: hamel
+  name: Hamel Husain
+  home_url: https://hamel.dev
+  kind: expert
+  seed: false
+  enabled: true
+  take_byline: true
+  feeds:
+  - type: rss
+    url: https://hamel.dev/index.xml
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+  trust:
+    alpha: 2.0
+    beta: 2.0
+    trust_mean: 0.5
+    lb10: 0.196
+    lb10_basis: undecayed-12mo (low volume)
+    resolved_tips: 0
+    tier: T3
+    research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
+      left out or listed as not recommended
+    updated: '2026-11-28'
+    items_seen_by_date: {}
+    items_seen: 0
+    scorable_claims: 0
+- id: mitchellh
+  name: Mitchell Hashimoto
+  home_url: https://mitchellh.com
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  feeds:
+  - type: rss
+    url: https://mitchellh.com/feed.xml
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+- id: addyosmani
+  name: Addy Osmani
+  home_url: https://addyo.substack.com
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  feeds:
+  - type: rss
+    url: https://addyo.substack.com/feed
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication. Substack article pages are read only within the same per-host limits.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+- id: eugeneyan
+  name: Eugene Yan
+  home_url: https://eugeneyan.com
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  feeds:
+  - type: rss
+    url: https://eugeneyan.com/rss/
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+- id: jxnl
+  name: Jason Liu
+  home_url: https://jxnl.co
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  feeds:
+  - type: rss
+    url: https://jxnl.co/feed_rss_created.xml
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+- id: dbreunig
+  name: Drew Breunig
+  home_url: https://www.dbreunig.com
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  feeds:
+  - type: rss
+    url: https://www.dbreunig.com/feed.xml
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+- id: ghuntley
+  name: Geoffrey Huntley
+  home_url: https://ghuntley.com
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  feeds:
+  - type: rss
+    url: https://ghuntley.com/rss/
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+- id: yegge
+  name: Steve Yegge
+  home_url: https://steve-yegge.medium.com
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  feeds:
+  - type: rss
+    url: https://steve-yegge.medium.com/feed
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication. Medium article pages are read only within the same per-host limits.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: null
+- id: zvi
+  name: Zvi Mowshowitz
+  home_url: https://thezvi.substack.com
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  feeds:
+  - type: rss
+    url: https://thezvi.substack.com/feed
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Tool and model claims checked against the vendor page
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time
+    terms: Not separately reviewed; feed published for syndication. Substack article pages are read only within the same per-host limits.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: Long, frequent posts.
 - id: x-discovery
   name: X (private discovery signal)
   enabled: false
@@ -756,7 +1337,7 @@ breaking:
     BREAKING_REFRESH_HOURS.
   min_score: 0.6
   max_stories: 10
-  refresh_hours: 3
+  refresh_hours: 6
   x:
     enabled: false
     weight: 1.0
@@ -833,4 +1414,5 @@ breaking:
   - venturebeat.com
   - engadget.com
   - 404media.co
-tightened: {}
+tightened:
+  T1: '2026-11-04'
