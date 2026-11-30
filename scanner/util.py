@@ -192,8 +192,81 @@ def url_alive(url):
         return None, type(e).__name__
 
 
-def html_to_text(s, limit=20000):
+UNKNOWN_SPEAKER = "\u00a7"      # a line no speaker label can match: it ends the current turn and credits nobody
+
+
+def _heading_line(m):
+    """One unknown-speaker line per heading, whatever line breaks or entities its text carries."""
+    text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", m[1])).split())
+    return f"\n{UNKNOWN_SPEAKER} {html.escape(text, quote=False)}\n"
+
+
+def _strip_comments(s):
+    """Remove HTML comments in one pass, closing them where a browser does ("-->", "--!>", or "<!-->" and "<!--->"
+    as empty comments). An unclosed comment runs to the end. Returns the text and whether any removed comment held
+    markup ("<" or ">"), which means it may sit inside a tag or have hidden a speaker label."""
+    out, pos, marker, spans_markup = [], 0, " ", False
+    next_end = {"-->": -2, "--!>": -2}             # cached next position of each closer (-2: not searched yet)
+
+    def find_end(closer, at):
+        if next_end[closer] == -1 or (next_end[closer] >= at):
+            return next_end[closer]
+        next_end[closer] = s.find(closer, at)
+        return next_end[closer]
+
+    while (start := s.find("<!--", pos)) != -1:
+        out.append(s[pos:start])
+        body = start + 4
+        if s.startswith(">", body) or s.startswith("->", body):
+            out.append(marker)
+            pos = s.index(">", body) + 1
+            continue
+        ends = [i for i in (find_end("-->", body), find_end("--!>", body)) if i != -1]
+        end = min(ends) if ends else len(s)
+        spans_markup = spans_markup or "<" in s[body:end] or ">" in s[body:end]
+        if not ends:
+            return "".join(out) + marker, spans_markup
+        out.append(marker)
+        pos = end + (3 if s.startswith("-->", end) else 4)
+    return "".join(out) + s[pos:], spans_markup
+
+
+def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
+    # Comments go the way browsers drop them. One that held markup may have sat inside a tag and hidden a label,
+    # so transcript mode then marks every line (below); other modes accept that rare crafted case.
+    s, comment_spans_markup = _strip_comments(s)
     s = re.sub(r"(?is)<(script|style|noscript|svg|nav|footer|header)[^>]*>.*?</\1>", " ", s)
-    s = re.sub(r"(?s)<[^>]+>", " ", s)
-    s = html.unescape(s)
+    if keep_lines:
+        tags = "br|p|div|li|h[1-6]|tr|blockquote|section|article|dt|dd"
+        if not summary:
+            tags += "|td|th|figcaption|hr|pre|table|ul|ol|dl"
+            # A heading is never a speaker label (essays use name headings), so it becomes an unknown-speaker line.
+            # Bounded patterns that never scan past the next heading tag, so a hostile page can't make this slow.
+            s = re.sub(r"(?is)<h[1-6]\b[^<>]{0,500}>((?:(?!</?h[1-6]\b).){0,2000}?)</h[1-6]\s*>", _heading_line, s)
+            s = re.sub(r"(?i)<h[1-6]\b[^<>]{0,500}>\s*", f"\n{UNKNOWN_SPEAKER} ", s)     # an unclosed heading
+            # A caption is editorial text, never speech: it becomes an unknown-speaker line like a heading.
+            s = re.sub(r"(?is)<figcaption\b[^<>]{0,500}>((?:(?!</?figcaption\b).){0,2000}?)</figcaption\s*>", _heading_line, s)
+            # A paragraph whose first text is bold or emphasised may be an inline label ("<p><b>Sam Lee</b> words"): end the turn
+            # first, so its words are credited to nobody. A whole-paragraph bold name still reads as that label.
+            s = re.sub(r"(?i)(<(?:p|div|li|blockquote|dd|td|br|section|article)\b[^<>]{0,500}>)((?:\s|&nbsp;|&#160;|&#xa0;|"
+                       r"<(?!/?(?:b|strong|em|i|u|mark)\b)[^<>]{0,500}>){0,20}<(?:b|strong|em|i|u|mark)\b)", rf"\1\n{UNKNOWN_SPEAKER}\n\2", s)
+        else:
+            tags += "|/b|/strong"   # summaries: a bold name also starts a line, so labelled summaries are detected
+        s = re.sub(rf"(?i)</?(?:{tags})(?=[\s/>])[^<>]{{0,500}}>", "\n", s)
+    s = re.sub(r"<[^<>]*>", " ", s)          # never spans a "<", so runs of unclosed tags stay fast
+    broken = [("<" in line) for line in s.split("\n")] if keep_lines and not summary else None
+    if broken is not None:
+        # A raw "<" left here is broken markup (real text arrives escaped). Each source line is unescaped on its own,
+        # so an encoded line break inside it inherits its mark. A comment that held markup may have hidden a speaker
+        # label, so then no line on the page can be a label.
+        parts = []
+        for bad, line in zip(broken, s.split("\n")):
+            for piece in html.unescape(line).splitlines() or [""]:
+                parts.append(f"{UNKNOWN_SPEAKER} {piece}" if bad or comment_spans_markup else piece)
+        s = "\n".join(parts)
+    else:
+        s = html.unescape(s)
+    if keep_lines:
+        s = "\n".join(re.sub(r"[ \t\u00a0]+", " ", line).strip() for line in s.splitlines())
+        return re.sub(r"\n{3,}", "\n\n", s).strip()[:limit]
     return re.sub(r"\s+", " ", s).strip()[:limit]
