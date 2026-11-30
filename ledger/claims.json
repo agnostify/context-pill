@@ -10026,6 +10026,198 @@
    "recheck_on": "2026-12-13",
    "source_id": "simonw",
    "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-11-30-de846a81",
+   "date": "2026-11-30",
+   "category": "technique",
+   "claim": "Arm describes a fully offline speech translation pipeline: Silero VAD for speech detection, Parakeet TDT 0.6B for speech to text, Hy-MT2 1.8B for translation, then Qwen3-TTS or Phonon-31M for speech output, all on Arm CPUs.",
+   "why_it_matters": "It gives a concrete recipe of open models for a voice translation app that works without internet on phones and small boards.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "Arm's own blog post describing its demo; individual model pages not checked",
+    "checked_at": "2026-11-30T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "our live translation application consists of four main pipeline stages, each powered by a specialized AI model",
+   "excerpt_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "item_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-14",
+   "source_id": "huggingface",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-11-30-b064c708",
+   "date": "2026-11-30",
+   "category": "research",
+   "claim": "Arm reports Qwen3-TTS 0.6B Custom Voice generating expressive speech on a Samsung Galaxy S26 with about 240 ms latency, using one Arm CPU core with SME2 acceleration.",
+   "why_it_matters": "If it holds up, phones can now run expressive text to speech in real time with no cloud call.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "performance figure measured and reported by Arm, not independently reproduced",
+    "checked_at": "2026-11-30T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "with a latency of around 240 ms using just a single Arm CPU core",
+   "excerpt_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "item_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-14",
+   "source_id": "huggingface",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-11-30-8c949ce8",
+   "date": "2026-11-30",
+   "category": "research",
+   "claim": "Arm reports that Gradium's 31-million-parameter Phonon-31M English TTS model reaches about 128 ms latency on one CPU core of a Raspberry Pi 5 and generates speech 2.5 times faster than real time.",
+   "why_it_matters": "A 31M-parameter TTS model running faster than real time on a Raspberry Pi 5 points to offline voice on low-cost devices.",
+   "try_this": "Run Phonon-31M on a Raspberry Pi 5 and compare latency with the reported 128 ms.",
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "performance figure reported by Arm; Gradium model page not checked",
+    "checked_at": "2026-11-30T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "on a Raspberry Pi 5, it achieves a latency of approximately 128 ms using a single Arm CPU core",
+   "excerpt_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "item_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-14",
+   "source_id": "huggingface",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-11-30-73652d55",
+   "date": "2026-11-30",
+   "category": "research",
+   "claim": "Arm says Tencent's Hy-MT2 1.8B translation model covers 33 languages and fits in about 600 MB of memory thanks to 2-bit weight quantization.",
+   "why_it_matters": "A capable multilingual translator under 1 GB makes on-device translation realistic for mid-range phones.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "unverified",
+    "method": "stated in Arm blog; Tencent model card not checked",
+    "checked_at": "2026-11-30T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "capable of accurately translating to and from 33 languages could fit into just 600 MB of memory",
+   "excerpt_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "item_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-14",
+   "source_id": "huggingface",
+   "status_at_publication": "unverified"
+  },
+  {
+   "id": "2026-11-30-edcfcc72",
+   "date": "2026-11-30",
+   "category": "tool",
+   "claim": "Arm runs an Arm AI Portal that offers pre-optimized AI models for Arm-based devices, with CPU acceleration through Arm KleidiAI integrations in frameworks like LiteRT, ExecuTorch, MNN and llama.cpp.",
+   "why_it_matters": "Ready-optimized models cut the porting work needed to ship AI features on phones and edge hardware.",
+   "try_this": "Browse the Arm AI Portal for a pre-optimized speech or translation model before porting one yourself.",
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "Arm's own post describing its product; no hands-on test",
+    "checked_at": "2026-11-30T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "highlighting how the Arm AI Portal makes pre-optimized AI models more accessible for Arm-based devices",
+   "excerpt_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "item_url": "https://huggingface.co/blog/Arm/edge-ai-in-wonderland",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-14",
+   "source_id": "huggingface",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-11-30-6591307d",
+   "date": "2026-11-30",
+   "category": "release",
+   "claim": "sqlite-utils 4.2.2, the Python CLI and library for working with SQLite databases, is a sizable bugfix release posted on 29 November 2026 with contributions from 11 named contributors.",
+   "why_it_matters": "If you use sqlite-utils in data or LLM tooling scripts, this release picks up a batch of bug fixes.",
+   "try_this": "In a virtual environment, run pip install -U sqlite-utils and rerun your existing scripts or tests before upgrading elsewhere.",
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Nov/29/sqlite-utils/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "maintainer's own release post; changelog and PyPI not checked",
+    "checked_at": "2026-11-30T05:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": true,
+    "audit_verdict": "pass",
+    "audit_note": "Verdict: pass. Source: https://simonwillison.net/2026/Nov/29/sqlite-utils/"
+   },
+   "excerpt": "A pretty sizable bugfix release for sqlite-utils",
+   "excerpt_url": "https://simonwillison.net/2026/Nov/29/sqlite-utils/",
+   "item_url": "https://simonwillison.net/2026/Nov/29/sqlite-utils/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-14",
+   "source_id": "simonw",
+   "status_at_publication": "docs-verified"
   }
  ],
  "audits": [
@@ -10362,6 +10554,13 @@
   {
    "date": "2026-11-29",
    "item_id": "2026-11-29-118f805e",
+   "source_id": "simonw",
+   "tier": "T1-seed",
+   "verdict": "pass"
+  },
+  {
+   "date": "2026-11-30",
+   "item_id": "2026-11-30-6591307d",
    "source_id": "simonw",
    "tier": "T1-seed",
    "verdict": "pass"
