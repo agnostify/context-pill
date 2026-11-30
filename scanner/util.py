@@ -201,7 +201,21 @@ def _heading_line(m):
     return f"\n{UNKNOWN_SPEAKER} {html.escape(text, quote=False)}\n"
 
 
+def _strip_comments(s):
+    """Remove HTML comments in one pass (an unclosed comment runs to the end), so a "<" inside one can't survive."""
+    out, pos = [], 0
+    while (start := s.find("<!--", pos)) != -1:
+        out.append(s[pos:start])
+        end = s.find("-->", start + 4)
+        if end == -1:
+            return "".join(out) + " "
+        out.append(" ")
+        pos = end + 3
+    return "".join(out) + s[pos:]
+
+
 def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
+    s = _strip_comments(s)
     s = re.sub(r"(?is)<(script|style|noscript|svg|nav|footer|header)[^>]*>.*?</\1>", " ", s)
     if keep_lines:
         tags = "br|p|div|li|h[1-6]|tr|blockquote|section|article|dt|dd"
@@ -221,6 +235,9 @@ def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
             tags += "|/b|/strong"   # summaries: a bold name also starts a line, so labelled summaries are detected
         s = re.sub(rf"(?i)</?(?:{tags})(?=[\s/>])[^<>]{{0,500}}>", "\n", s)
     s = re.sub(r"<[^<>]*>", " ", s)          # never spans a "<", so runs of unclosed tags stay fast
+    if keep_lines and not summary:
+        # a raw "<" left here is broken markup (real text arrives escaped), so its line credits nobody
+        s = "\n".join(f"{UNKNOWN_SPEAKER} {line}" if "<" in line else line for line in s.split("\n"))
     s = html.unescape(s)
     if keep_lines:
         s = "\n".join(re.sub(r"[ \t\u00a0]+", " ", line).strip() for line in s.splitlines())

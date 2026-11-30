@@ -315,7 +315,7 @@ def test_transcript_reviewer_probes():
         ("inline em", base + f"<p><em>Sam Lee</em> {excerpt}.</p>" + tail, excerpt, host),
         ("inline link", base + f"<p><a href='https://x.example'>Sam Lee</a> {excerpt}.</p>" + tail, excerpt, host),
         ("inline span name", base + f"<p><span>Sam Lee</span> {excerpt}.</p>" + tail, excerpt, host),
-        ("guest list", guest_list, excerpt, guest),
+        ("guest list in the closing turns", guest_list, excerpt, guest),   # a bare name line mid-turn is a known limit
     )
     with tempfile.TemporaryDirectory() as tmp:
         pages = Path(tmp)
@@ -436,7 +436,11 @@ def test_snapshot_limits():
     assert util.html_to_text("<p><b>Sam Lee</b> one</p>", keep_lines=True, summary=True) == "Sam Lee\none"
     assert quotes.UNKNOWN_SPEAKER == util.UNKNOWN_SPEAKER
     started = time.monotonic()
-    for hostile in ("<h3>x" * 20000, "<h3 " * 50000, "<p " * 50000, "<p><span>" * 20000, "<h3>" * 1000 + "<" * 190000):
+    comment = "<p>Dwarkesh Patel</p><p>Hi.</p><!-- " + "a < b " * 5 + "--><p>Paul Christiano</p><p>Words.</p>"
+    assert util.html_to_text(comment, keep_lines=True) == "Dwarkesh Patel\n\nHi.\n\nPaul Christiano\n\nWords."
+    broken = '<p><span title="rating is < 5 stars">Paul Christiano</span></p>'
+    assert util.html_to_text(broken, keep_lines=True).startswith(util.UNKNOWN_SPEAKER)
+    for hostile in ("<!--" * 50000, "<h3>x" * 20000, "<h3 " * 50000, "<p " * 50000, "<p><span>" * 20000, "<h3>" * 1000 + "<" * 190000):
         util.html_to_text(hostile, keep_lines=True)
     assert time.monotonic() - started < 10, "html_to_text is too slow on unclosed tags"
     assert util.html_to_text("<h3>Sam <b>Lee</b></h3><p>After</p>", keep_lines=True) == f"{util.UNKNOWN_SPEAKER} Sam Lee\n\nAfter"
