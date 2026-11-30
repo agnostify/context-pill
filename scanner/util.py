@@ -201,21 +201,29 @@ def _heading_line(m):
     return f"\n{UNKNOWN_SPEAKER} {html.escape(text, quote=False)}\n"
 
 
-def _strip_comments(s):
-    """Remove HTML comments in one pass (an unclosed comment runs to the end), so a "<" inside one can't survive."""
+def _strip_comments(s, marker=" "):
+    """Remove HTML comments in one pass, closing them where a browser does ("-->", "--!>", or "<!-->" and "<!--->"
+    as empty comments). An unclosed comment runs to the end. Each removed comment becomes `marker`."""
     out, pos = [], 0
     while (start := s.find("<!--", pos)) != -1:
         out.append(s[pos:start])
-        end = s.find("-->", start + 4)
-        if end == -1:
-            return "".join(out) + " "
-        out.append(" ")
-        pos = end + 3
+        body = start + 4
+        if s.startswith(">", body) or s.startswith("->", body):
+            out.append(marker)
+            pos = s.index(">", body) + 1
+            continue
+        ends = [i for i in (s.find("-->", body), s.find("--!>", body)) if i != -1]
+        if not ends:
+            return "".join(out) + marker
+        end = min(ends)
+        out.append(marker)
+        pos = end + (3 if s.startswith("-->", end) else 4)
     return "".join(out) + s[pos:]
 
 
 def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
-    s = _strip_comments(s)
+    # In transcript mode a comment ends the turn and credits nobody, in case it hid a speaker label.
+    s = _strip_comments(s, f"\n{UNKNOWN_SPEAKER}\n" if keep_lines and not summary else " ")
     s = re.sub(r"(?is)<(script|style|noscript|svg|nav|footer|header)[^>]*>.*?</\1>", " ", s)
     if keep_lines:
         tags = "br|p|div|li|h[1-6]|tr|blockquote|section|article|dt|dd"

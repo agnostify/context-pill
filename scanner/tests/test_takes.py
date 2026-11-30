@@ -437,7 +437,12 @@ def test_snapshot_limits():
     assert quotes.UNKNOWN_SPEAKER == util.UNKNOWN_SPEAKER
     started = time.monotonic()
     comment = "<p>Dwarkesh Patel</p><p>Hi.</p><!-- " + "a < b " * 5 + "--><p>Paul Christiano</p><p>Words.</p>"
-    assert util.html_to_text(comment, keep_lines=True) == "Dwarkesh Patel\n\nHi.\n\nPaul Christiano\n\nWords."
+    marker = util.UNKNOWN_SPEAKER
+    assert util.html_to_text(comment, keep_lines=True) == f"Dwarkesh Patel\n\nHi.\n\n{marker}\n\nPaul Christiano\n\nWords."
+    assert util.html_to_text(comment) == "Dwarkesh Patel Hi. Paul Christiano Words."
+    for empty in ("<!-->", "<!--->", "<!-- x --!>"):
+        html = f"<p>Host words.</p>{empty}<p>Paul Christiano</p><p>Guest words.</p><!-- ad --><p>Later.</p>"
+        assert "Paul Christiano" in util.html_to_text(html, keep_lines=True).splitlines(), empty
     broken = '<p><span title="rating is < 5 stars">Paul Christiano</span></p>'
     assert util.html_to_text(broken, keep_lines=True).startswith(util.UNKNOWN_SPEAKER)
     for hostile in ("<!--" * 50000, "<h3>x" * 20000, "<h3 " * 50000, "<p " * 50000, "<p><span>" * 20000, "<h3>" * 1000 + "<" * 190000):
