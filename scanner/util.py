@@ -232,9 +232,9 @@ def _strip_comments(s):
 
 
 def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
-    stripped, comment_spans_markup = _strip_comments(s)
-    if not comment_spans_markup:
-        s = stripped        # a comment holding markup may sit inside a tag: keep the page as it was (transcript mode marks it)
+    # Comments go the way browsers drop them. One that held markup may have sat inside a tag and hidden a label,
+    # so transcript mode then marks every line (below); other modes accept that rare crafted case.
+    s, comment_spans_markup = _strip_comments(s)
     s = re.sub(r"(?is)<(script|style|noscript|svg|nav|footer|header)[^>]*>.*?</\1>", " ", s)
     if keep_lines:
         tags = "br|p|div|li|h[1-6]|tr|blockquote|section|article|dt|dd"
