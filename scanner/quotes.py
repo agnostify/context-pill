@@ -24,8 +24,6 @@ _EDGE_TIMESTAMP = re.compile(
     rf"|^[^:]*?(?P<trailing>{_TIME_MARK})(?=\s*(?:\([^()]*\)\s*)?(?::|$))")
 _ROLE_NOTES = re.compile(r"(?:\s*\((?:guest|host|co-host|interviewer|moderator)\))+$", re.IGNORECASE)
 _SUMMARY_NOTE = re.compile(r"\s*\([^()]*\)$")
-_NAME_WORD = r"(?:(?:[^\W\d_]\.)+|[^\W\d_]+(?:[-'\u2019][^\W\d_]+)*)"
-_SUMMARY_LABEL = re.compile(rf"(?<![\w'\u2019-])({_NAME_WORD}(?:[^\S\r\n]+{_NAME_WORD})*)[^\S\r\n]*:")
 _BRACKETED_LABEL = re.compile(r"^([^()\[\]{}]+)[(\[{].*[)\]}]\s*(?::|$)")
 
 
@@ -84,17 +82,23 @@ def summary_has_turns(text):
 
 
 def _summary_names_other_speaker(text, speaker):
+    """Fail closed: any colon that could end a speaker label must end with the speaker's own full name
+    (an optional bracket note such as "(guest)" is allowed). Clock times and URL schemes are ignored."""
     name = _normalize(speaker)
-    for match in _SUMMARY_LABEL.finditer(text):
-        words = match[1].split()
-        label = []
-        for word in reversed(words):
-            if not word[0].istitle():
-                break
-            label.append(word)
-        if 1 <= len(label) <= 6 and _normalize(" ".join(reversed(label))) != name:
+    for match in re.finditer(":", text):
+        before, after = text[:match.start()], text[match.end():]
+        if after.startswith("//") or (re.search(r"\d$", before) and re.match(r"\d", after)):
+            continue
+        label = _normalize(_SUMMARY_NOTE.sub("", before.split("\n")[-1].rstrip()))
+        # the label is the whole line before the colon, or the speaker's name right after the end of a sentence
+        if label != name and not re.search(rf"[.!?;\"\u201d)]\s{re.escape(name)}$", label):
             return True
     return False
+
+
+def _summary_ok(text, speaker, item):
+    return (isinstance(text, str) and not item.get("summary_has_turns") and not summary_has_turns(text)
+            and not _summary_names_other_speaker(text, speaker))
 
 
 def quote_in_turn(excerpt, speaker, text):
@@ -221,10 +225,12 @@ def matches_item(excerpt, item, pages, speaker=None, byline_ok=False):
     if item.get("transcript") is True:
         return bool(item.get("snapshot") and quote_in_turn(excerpt, speaker, text))
     if item.get("snapshot"):
-        return any(quote_near_speaker(excerpt, speaker, t) for t in texts) or bool(
-            byline_ok and in_byline(speaker, text) and quote_found(excerpt, text))
-    return (is_source_person(speaker, item.get("source")) and not item.get("summary_has_turns")
-            and not summary_has_turns(text) and not _summary_names_other_speaker(text, speaker)
+        # texts[1], when present, is the RSS summary: it gets the same other-speaker checks as a summary-only take.
+        summary = texts[1] if len(texts) > 1 else None
+        return quote_near_speaker(excerpt, speaker, text) or bool(
+            byline_ok and in_byline(speaker, text) and quote_found(excerpt, text)) or bool(
+            summary is not None and _summary_ok(summary, speaker, item) and quote_near_speaker(excerpt, speaker, summary))
+    return (is_source_person(speaker, item.get("source")) and _summary_ok(text, speaker, item)
             and quote_near_speaker(excerpt, speaker, text))
 
 

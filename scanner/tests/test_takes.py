@@ -253,7 +253,7 @@ def test_transcript_reviewer_probes():
     subscribe = "Subscribe for free to receive new posts and support my work"
     footer = base + quote + f"<p>{guest}</p><p>{discussion} {subscribe}.</p><p>Appears in episode</p><p>{host}</p>"
     essay = (f"<h3>{guest}</h3><p>The author writes that {excerpt.lower()} and many listeners agreed.</p>"
-             f"<h3>{host}</h3><p>{discussion}</p>") * 6
+             f"<h3>{host}</h3><p>{discussion}</p>") * 12
     guest_list = pair * 4 + f"<p>{host}</p><p>We had guests like</p><p>{guest}</p>" + quote + f"<p>{host}</p><p>{discussion}</p>"
     probes = (
         ("inline bold", base + f"<p><b>Sam Lee</b> {excerpt}.</p>" + tail, excerpt, host),
@@ -267,6 +267,13 @@ def test_transcript_reviewer_probes():
         ("footer byline", footer, subscribe, guest),
         ("penultimate speech before bare byline", footer, excerpt, host),
         ("essay headings", essay, excerpt, guest),
+        ("essay bold headings", essay.replace("<h3>", "<h3><strong>").replace("</h3>", "</strong></h3>"), excerpt, guest),
+        ("creditable bold name in another turn", base + f"<p><b>{guest}</b> is overlooking that {excerpt.lower()}.</p>" + tail,
+         excerpt.lower(), guest),
+        ("creditable bold name, short line", base + f"<p><b>{guest}</b> {excerpt}.</p>" + tail, excerpt, guest),
+        ("inline em", base + f"<p><em>Sam Lee</em> {excerpt}.</p>" + tail, excerpt, host),
+        ("inline link", base + f"<p><a href='https://x.example'>Sam Lee</a> {excerpt}.</p>" + tail, excerpt, host),
+        ("inline span name", base + f"<p><span>Sam Lee</span> {excerpt}.</p>" + tail, excerpt, host),
         ("guest list", guest_list, excerpt, guest),
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -280,6 +287,11 @@ def test_transcript_reviewer_probes():
         for role in ("GuEsT", "HOST", "Co-Host", "Interviewer", "MODERATOR"):
             path.write_text(util.html_to_text(base + f"<p>[01:02] {guest} ({role})</p>" + quote + tail, keep_lines=True))
             assert quotes.matches_item(excerpt, item, pages, guest), role
+        strong = "".join(f"<p><strong>{who}</strong></p><p>{discussion}</p>" for who in (host, guest) * 10)
+        path.write_text(util.html_to_text(strong + f"<p><strong>{guest}</strong></p><p>I <b>really</b> think we should "
+                                          f"{excerpt.lower()}.</p>" + strong, keep_lines=True))
+        assert quotes.matches_item(f"we should {excerpt.lower()}", item, pages, guest)
+        assert not quotes.matches_item(f"we should {excerpt.lower()}", item, pages, host)
         path.write_text(util.html_to_text(base + f"<p>{guest}son said {excerpt} before {guest} joins us.</p>" + tail, keep_lines=True))
         assert quotes.matches_item(excerpt, item, pages, host)
         assert not quotes.matches_item(f"{excerpt} before {guest}", item, pages, host)
@@ -374,10 +386,15 @@ def test_snapshot_limits():
         expected = "Before Middle After" if tag != "hr" else "Before After"
         assert util.html_to_text(html, keep_lines=False).encode() == expected.encode(), tag
         assert util.html_to_text(html, keep_lines=True) == expected.replace(" ", "\n"), tag
-    for tag in ("b", "strong"):
+    for tag in ("b", "strong", "em", "i", "span", "u", "mark", "a"):
         html = f"<p>Before <{tag}>Sam Lee</{tag}> After</p>"
         assert util.html_to_text(html, keep_lines=False).encode() == b"Before Sam Lee After", tag
-        assert util.html_to_text(html, keep_lines=True) == "Before Sam Lee\nAfter", tag
+        assert util.html_to_text(html, keep_lines=True) == f"Before\n{util.UNKNOWN_SPEAKER}\nSam Lee After", tag
+        emphasis = f"<p>Before <{tag}>really</{tag}> and <{tag}>very important</{tag}> After</p>"
+        assert util.html_to_text(emphasis, keep_lines=True) == "Before really and very important After", tag
+    assert util.html_to_text("<p><b>Sam Lee:</b> After</p>", keep_lines=True) == "Sam Lee: After"
+    assert util.html_to_text("<p><b>Sam Lee</b>: After</p>", keep_lines=True) == "Sam Lee : After"
+    assert util.html_to_text("<h3>Sam <b>Lee</b></h3><p>After</p>", keep_lines=True) == f"{util.UNKNOWN_SPEAKER} Sam Lee\n\nAfter"
     blog = "<p>First</p>" * 500 + "<p>" + "filler " * 2982 + f"Paul Christiano: {EXCERPT}</p><p>" + "filler " * 150
     transcript = ("<p>Dwarkesh Patel: Why?</p><p>Paul Christiano: " + "filler " * 3500
                   + f"{EXCERPT}</p><p>Dwarkesh Patel: Thanks.</p><p>Paul Christiano: Sure.</p>"
@@ -453,14 +470,26 @@ def test_summary_quotes():
         assert not quotes.matches_item(EXCERPT, summary, pages, "Bob Troll")
         own = summary | {"summary": f"{SPEAKER}: {EXCERPT}"}
         assert quotes.matches_item(EXCERPT, own, pages, SPEAKER)
-        for label in ("Bob", "Élodie René", "J. R. Smith", "Ann Bea Cat Dee Eve Fay"):
+        for label in ("Bob", "Élodie René", "J. R. Smith", "Ann Bea Cat Dee Eve Fay", "Bob Reed Jr.", "Bob Reed (guest)",
+                      "swyx", "Notes From My Chat With Bob Troll", "Bob Troll says", "dr. bob troll"):
             other = own | {"summary": f"{SPEAKER}: {EXCERPT} {label}: Why?"}
             assert not quotes.matches_item(EXCERPT, other, pages, SPEAKER), label
+            asks = own | {"summary": f"{SPEAKER} asks. {label}: {EXCERPT}"}
+            assert not quotes.matches_item(EXCERPT, asks, pages, SPEAKER), label
+        for summary_text in (f"{SPEAKER} (guest): {EXCERPT}", f"Hi. {SPEAKER}: {EXCERPT}", f"At 10:30 {SPEAKER} said {EXCERPT}",
+                             f"{SPEAKER} wrote https://builder.example {EXCERPT}"):
+            assert quotes.matches_item(EXCERPT, own | {"summary": summary_text}, pages, SPEAKER), summary_text
+        assert quotes.matches_item(EXCERPT, {"source": "Guido van Rossum", "summary": f"Guido van Rossum: {EXCERPT}"},
+                                   pages, "Guido van Rossum")
+        assert not quotes.matches_item(EXCERPT, own | {"summary": f"Bob Troll told {SPEAKER}: {EXCERPT}"}, pages, SPEAKER)
         assert not quotes.matches_item(EXCERPT, own | {"transcript": True}, pages, SPEAKER)
         path = pages / "page.txt"
         path.write_text("The page has other material.")
         with_page = own | {"snapshot": str(path)}
         assert quotes.matches_item(EXCERPT, with_page, pages, SPEAKER)
+        for summary_text in (f"{SPEAKER}: Any tips? Bob Troll: {EXCERPT}", f"{SPEAKER} asks. Bob Troll: {EXCERPT}"):
+            assert not quotes.matches_item(EXCERPT, with_page | {"summary": summary_text}, pages, SPEAKER), summary_text
+        assert not quotes.matches_item(EXCERPT, with_page | {"summary_has_turns": True}, pages, SPEAKER)
         assert not quotes.matches_item(EXCERPT, with_page | {"transcript": True}, pages, SPEAKER)
         turns = (f"{SPEAKER} (reading notes): {EXCERPT}\nBob Troll: Why?\n{SPEAKER} (reading notes): It helps.\n"
                  f"Bob Troll: How?\n{SPEAKER} (reading notes): Try it.\nBob Troll: Thanks.")
