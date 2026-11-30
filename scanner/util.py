@@ -208,15 +208,16 @@ def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
         if not summary:
             tags += "|td|th|figcaption|hr|pre|table|ul|ol|dl"
             # A heading is never a speaker label (essays use name headings), so it becomes an unknown-speaker line.
-            s = re.sub(r"(?is)<h[1-6]\b[^>]*>(.*?)</h[1-6]\s*>", _heading_line, s)
-            s = re.sub(r"(?i)<h[1-6]\b[^>]*>\s*", f"\n{UNKNOWN_SPEAKER} ", s)     # an unclosed heading
+            # Bounded patterns that never scan past the next heading tag, so a hostile page can't make this slow.
+            s = re.sub(r"(?is)<h[1-6]\b[^<>]{0,500}>((?:(?!</?h[1-6]\b).){0,2000}?)</h[1-6]\s*>", _heading_line, s)
+            s = re.sub(r"(?i)<h[1-6]\b[^<>]{0,500}>\s*", f"\n{UNKNOWN_SPEAKER} ", s)     # an unclosed heading
             # A paragraph whose first text is bold or emphasised may be an inline label ("<p><b>Sam Lee</b> words"): end the turn
             # first, so its words are credited to nobody. A whole-paragraph bold name still reads as that label.
-            s = re.sub(r"(?i)(<(?:p|div|li|blockquote|dd|td)\b[^>]*>)((?:\s|&nbsp;|&#160;|&#xa0;|<(?!/?(?:b|strong|em|i|u|mark)\b)"
-                       r"[^>]*>)*<(?:b|strong|em|i|u|mark)\b)", rf"\1\n{UNKNOWN_SPEAKER}\n\2", s)
+            s = re.sub(r"(?i)(<(?:p|div|li|blockquote|dd|td|br|section|article)\b[^<>]{0,500}>)((?:\s|&nbsp;|&#160;|&#xa0;|"
+                       r"<(?!/?(?:b|strong|em|i|u|mark)\b)[^<>]{0,500}>){0,20}<(?:b|strong|em|i|u|mark)\b)", rf"\1\n{UNKNOWN_SPEAKER}\n\2", s)
         else:
             tags += "|/b|/strong"   # summaries: a bold name also starts a line, so labelled summaries are detected
-        s = re.sub(rf"(?i)</?(?:{tags})(?=[\s/>])[^>]*>", "\n", s)
+        s = re.sub(rf"(?i)</?(?:{tags})(?=[\s/>])[^<>]{{0,500}}>", "\n", s)
     s = re.sub(r"(?s)<[^>]+>", " ", s)
     s = html.unescape(s)
     if keep_lines:

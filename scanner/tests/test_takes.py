@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 from unittest import mock
 
+import time
 import yaml
 
 from scanner import extract, fetch, gate, quotes, run, trust, util
@@ -273,6 +274,14 @@ def test_transcript_reviewer_probes():
         ("essay unclosed headings", essay.replace("</h3>", "<p>"), excerpt, guest),
         ("guest named at a paragraph end", base + f"<p>My guest today is <a href='https://x.example'>{guest}</a></p>"
          f"<p>{excerpt}, and more on that from me.</p>" + tail, excerpt, guest),
+        ("one-word bold label, lowercase speech", base + f"<p><b>Swyx</b> so my view is that we should {excerpt.lower()}.</p>"
+         + tail, excerpt.lower(), host),
+        ("bold label after a line break", base + f"<p>{discussion}<br><b>Swyx</b> so my view is that we should {excerpt.lower()}.</p>"
+         + tail, excerpt.lower(), host),
+        ("bold label in a section", base + f"<section><b>Speaker 2</b> so my view is that we should {excerpt.lower()}.</section>"
+         + tail, excerpt.lower(), host),
+        ("long heading without a speaker name", base + "<h3>" + "a long heading about the economics of new chips " * 3 + "</h3>"
+         + quote + tail, excerpt, host),
         ("one-word bold label", base + f"<p><b>Dwarkesh</b> {excerpt}, and there is more to say about that.</p>" + tail,
          excerpt, host),
         ("bold label with a role", base + f"<p><b>Sam Lee (host)</b> {excerpt}, and there is more to say.</p>" + tail, excerpt, host),
@@ -419,6 +428,10 @@ def test_snapshot_limits():
         assert util.html_to_text(html, keep_lines=True) == "Before Sam Lee After", tag      # inline markup never splits a line
     assert util.html_to_text("<p><b>Sam Lee</b> one</p>", keep_lines=True, summary=True) == "Sam Lee\none"
     assert quotes.UNKNOWN_SPEAKER == util.UNKNOWN_SPEAKER
+    started = time.monotonic()
+    for hostile in ("<h3>x" * 20000, "<h3 " * 50000, "<p " * 50000, "<p><span>" * 20000):
+        util.html_to_text(hostile, keep_lines=True)
+    assert time.monotonic() - started < 10, "html_to_text is too slow on unclosed tags"
     assert util.html_to_text("<h3>Sam <b>Lee</b></h3><p>After</p>", keep_lines=True) == f"{util.UNKNOWN_SPEAKER} Sam Lee\n\nAfter"
     blog = "<p>First</p>" * 500 + "<p>" + "filler " * 2982 + f"Paul Christiano: {EXCERPT}</p><p>" + "filler " * 150
     transcript = ("<p>Dwarkesh Patel: Why?</p><p>Paul Christiano: " + "filler " * 3500
