@@ -192,18 +192,7 @@ def url_alive(url):
         return None, type(e).__name__
 
 
-UNKNOWN_SPEAKER = "§"      # a line no speaker label can match: it ends the current turn and credits nobody
-_NAME_SHAPE = re.compile(r"[^\W\d_][\w.'’-]*(?: [^\W\d_][\w.'’-]*){1,5}")
-_INLINE_NAME = re.compile(r"(?is)<(b|strong|em|i|span|u|mark|a)\b[^>]*>([^<>]{3,80}?)</\1\s*>(?!\s*:)")
-
-
-def _split_inline_name(m):
-    """A person-shaped name in inline markup ends the current turn with an unknown-speaker line. When the name is the
-    whole paragraph it still reads as that speaker's label; when speech follows on the same line, nobody gets credit."""
-    name = " ".join(html.unescape(m[2]).split())
-    if not _NAME_SHAPE.fullmatch(name) or not all(word[0].isupper() for word in name.split()):
-        return m[0]
-    return f"\n{UNKNOWN_SPEAKER}\n{m[2]} "
+UNKNOWN_SPEAKER = "\u00a7"      # a line no speaker label can match: it ends the current turn and credits nobody
 
 
 def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
@@ -215,7 +204,8 @@ def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
             # A heading is never a speaker label (essays use name headings), so it becomes an unknown-speaker line.
             s = re.sub(r"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>",
                        lambda m: f"\n{UNKNOWN_SPEAKER} " + re.sub(r"<[^>]+>", " ", m[2]).replace("\n", " ") + "\n", s)
-            s = _INLINE_NAME.sub(_split_inline_name, s)
+        else:
+            tags += "|/b|/strong"   # summaries: a bold name also starts a line, so labelled summaries are detected
         s = re.sub(rf"(?i)</?(?:{tags})(?=[\s/>])[^>]*>", "\n", s)
     s = re.sub(r"(?s)<[^>]+>", " ", s)
     s = html.unescape(s)

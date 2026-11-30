@@ -17,6 +17,8 @@ BYLINE_ZONE = 1000            # or, for the page's own author, in the first this
 MAX_SNAPSHOT_CHARS = 200_000
 
 _BOUNDARY_CHARS = 60
+UNKNOWN_SPEAKER = "\u00a7"       # util.html_to_text starts each heading line with this
+_NAME_PARTICLES = {"van", "von", "de", "del", "della", "der", "den", "da", "di", "du", "le", "la", "bin", "ibn", "al", "st."}
 _TIMESTAMP = r"[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?"
 _TIME_MARK = rf"(?:\({_TIMESTAMP}\)|\[{_TIMESTAMP}\]|{_TIMESTAMP})"
 _EDGE_TIMESTAMP = re.compile(
@@ -35,6 +37,9 @@ def turn_labels(text, *, summary=False):
         line = raw.strip()
         if not line:
             continue                  # a blank line never changes who is speaking (labels often sit on their own line)
+        if line.startswith(UNKNOWN_SPEAKER):
+            boundaries[i] = (len(line), None)       # a heading: ends the turn, credits nobody, whatever its length
+            continue
         colon = line.find(":", 0, _BOUNDARY_CHARS)
         if len(line) > _BOUNDARY_CHARS and colon == -1:
             # A name followed by a long bracket note can still end the previous turn.
@@ -87,11 +92,12 @@ def _summary_names_other_speaker(text, speaker):
     name = _normalize(speaker)
     for match in re.finditer(":", text):
         before, after = text[:match.start()], text[match.end():]
-        if after.startswith("//") or (re.search(r"\d$", before) and re.match(r"\d", after)):
+        if (after.startswith("//") and re.search(r"(?i)\bhttps?$", before)) or (re.search(r"\d$", before) and re.match(r"\d", after)):
             continue
         label = _normalize(_SUMMARY_NOTE.sub("", before.split("\n")[-1].rstrip()))
         # the label is the whole line before the colon, or the speaker's name right after the end of a sentence
-        if label != name and not re.search(rf"[.!?;\"\u201d)]\s{re.escape(name)}$", label):
+        # (a period counts only after a word of four or more letters, so initials and "Jr." never end a sentence)
+        if label != name and not re.search(rf"(?:[!?;\"\u201d)]|[^\W\d_]{{4}}\.)\s{re.escape(name)}$", label):
             return True
     return False
 
@@ -99,6 +105,20 @@ def _summary_names_other_speaker(text, speaker):
 def _summary_ok(text, speaker, item):
     return (isinstance(text, str) and not item.get("summary_has_turns") and not summary_has_turns(text)
             and not _summary_names_other_speaker(text, speaker))
+
+
+def _starts_with_name(text):
+    """True when text opens like a person's name (two or more capitalised words, particles allowed between them).
+    That is how an inline label such as "<b>Sam Lee</b> words" reads once markup is gone, so it fails closed."""
+    words = re.findall(r"[^\s]+", text)[:6]
+    if len(words) < 2 or not words[0][:1].isupper():
+        return False
+    for word in words[1:]:
+        if word[:1].isupper():
+            return True
+        if word.casefold() not in _NAME_PARTICLES:
+            return False
+    return False
 
 
 def quote_in_turn(excerpt, speaker, text):
@@ -121,6 +141,8 @@ def quote_in_turn(excerpt, speaker, text):
             line = _normalize(lines[j])
             offset = len(_normalize(lines[i][:start])) if j == i else 0
             matches = _find(needle, line[offset:])
+            if matches and _starts_with_name(lines[j][start:] if j == i else lines[j]):
+                break                 # the quote's line opens with a name: it may be someone else's inline label
             if matches:
                 through_quote = _normalize(" ".join(lines[i:j] + [line[:offset + matches[0][1]]]))
                 if not any(_find(other, through_quote) for other in other_names):
