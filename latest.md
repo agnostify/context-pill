@@ -28,7 +28,7 @@ _Ranked by engagement, not verified. Check the linked source before acting._ Upd
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
-Missing from this update: X (off (the scanner does not fetch X, as METHOD.md section 1 explains)).
+Missing from this update: X (switched off and not fetched by the scanner).
 <!-- breaking:end -->
 
 Source-checked AI releases, tools and techniques; each item shows how it was checked. Day 45 of the scanner.

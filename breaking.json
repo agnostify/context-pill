@@ -15,7 +15,7 @@
  "platforms_missing": [
   {
    "platform": "X",
-   "reason": "off (the scanner does not fetch X, as METHOD.md section 1 explains)"
+   "reason": "switched off and not fetched by the scanner"
   }
  ],
  "stories": [

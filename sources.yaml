@@ -1369,7 +1369,7 @@ breaking:
   x:
     enabled: false
     weight: 1.0
-    note: Off while the x-discovery source above stays disabled. Handles live outside this public file (WORK/breaking/x_accounts.txt); X links
+    note: Off. This switch is separate from the x-discovery entry above, which also stays disabled, and the private X trial gives Breaking no ranking data. Handles live outside this public file (WORK/breaking/x_accounts.txt); X links
       are never published, X counts only rank stories.
   reddit:
     weight: 0.9

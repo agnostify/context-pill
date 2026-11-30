@@ -221,7 +221,7 @@ def _x_item(handle, pid, text, created, m, urls, agg):
 def fetch_x(c, since, work, log):
     xc = c.get("x") or {}
     if not xc.get("enabled"):
-        return [], "off (the scanner does not fetch X, as METHOD.md section 1 explains)"
+        return [], "switched off and not fetched by the scanner"
     accts = _x_accounts(work)
     tok, api = os.environ.get("X_BEARER_TOKEN"), (os.environ.get("CP_X_API_BASE") or "").rstrip("/")
     conn = work / "breaking" / "connector_x.json"
