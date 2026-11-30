@@ -282,8 +282,18 @@ def test_transcript_reviewer_probes():
         ("creditable bold name, short line", base + f"<p><b>{guest}</b> Yes, pause it.</p>" + tail, "pause it", guest),
         ("creditable bold name, short line, previous speaker", base + f"<p><b>{guest}</b> Yes, pause it.</p>" + tail, "pause it", host),
         ("creditable bold name, long line", base + f"<p><b>{guest}</b> {excerpt}.</p>" + tail, excerpt, guest),
-        ("name ends a paragraph", base + f"<p>My last guest was <b>Sam Lee</b></p><p>{excerpt}, and more on that.</p>" + tail,
-         excerpt, "Sam Lee"),
+        ("name ends a paragraph", base + f"<p>My last guest was <b>{guest}</b></p><p>{excerpt}, and more on that.</p>" + tail,
+         excerpt, guest),
+        ("wrapped one-word bold label", base + f"<p><span><b>Sam</b></span> here is what I tell every engineer who asks. {excerpt}.</p>"
+         + tail, excerpt, host),
+        ("bold label after a space entity", base + f"<p>&nbsp;<b>Sam</b> here is what I tell every engineer who asks. {excerpt}.</p>"
+         + tail, excerpt, host),
+        ("emphasised name, quote in the next paragraph", base + f"<p><em>Sam Lee</em> {discussion}</p><p>{excerpt}, and more.</p>"
+         + tail, excerpt, host),
+        ("plain name opens an earlier paragraph", base + f"<p>Sam Lee {discussion}</p><p>{excerpt}, and more.</p>" + tail,
+         excerpt, host),
+        ("unclosed heading with a line break", base + f"<h3>\n{guest}<p>{excerpt}, and more on that from me.</p>" + tail,
+         excerpt, guest),
         ("name split across tags", base + f"<p><b>Sam <i>Lee</i></b> {excerpt}.</p>" + tail, excerpt, host),
         ("name with a particle", base + f"<p><b>Guido van Rossum</b> {excerpt}.</p>" + tail, excerpt, host),
         ("long heading", base + f"<h3>A long heading about {guest} and the economics of new chips, with no colon at all</h3>"
@@ -494,9 +504,12 @@ def test_summary_quotes():
         for label in ("J.", "Jr.", "Dr."):
             assert not quotes.matches_item(EXCERPT, own | {"summary": f"Bob Troll asks. {label} {SPEAKER}: {EXCERPT}"}, pages, SPEAKER), label
         assert not quotes.matches_item(EXCERPT, own | {"summary": f"{SPEAKER}: hi. Bob Troll:// {EXCERPT}"}, pages, SPEAKER)
-        for summary_text in (f"{SPEAKER} (guest): {EXCERPT}", f"Thanks. {SPEAKER}: {EXCERPT}", f"At 10:30 {SPEAKER} said {EXCERPT}",
-                             f"{SPEAKER} wrote https://builder.example {EXCERPT}"):
+        for summary_text in (f"{SPEAKER} (guest): {EXCERPT}", f"Thanks. {SPEAKER}: {EXCERPT}", f"{SPEAKER}: {EXCERPT} at 10:30"):
             assert quotes.matches_item(EXCERPT, own | {"summary": summary_text}, pages, SPEAKER), summary_text
+        # without the speaker's own label, a summary never backs a take (it may be reporting someone else's words)
+        for summary_text in (f"At 10:30 {SPEAKER} said {EXCERPT}", f"{SPEAKER} wrote {EXCERPT}",
+                             f"{SPEAKER} introduces Sam Lee at 10:30. Sam says {EXCERPT}"):
+            assert not quotes.matches_item(EXCERPT, own | {"summary": summary_text}, pages, SPEAKER), summary_text
         assert quotes.matches_item(EXCERPT, {"source": "Guido van Rossum", "summary": f"Guido van Rossum: {EXCERPT}"},
                                    pages, "Guido van Rossum")
         assert not quotes.matches_item(EXCERPT, own | {"summary": f"Bob Troll told {SPEAKER}: {EXCERPT}"}, pages, SPEAKER)
@@ -536,6 +549,13 @@ def test_summary_quotes():
                                        {"type": "rss", "url": "https://builder.example/feed"},
                                        dt.datetime(2026, 11, 25, tzinfo=dt.timezone.utc))
         assert item.get("summary_has_turns") is True
+        assert not quotes.matches_item(EXCERPT, item, pages, SPEAKER)
+        rss = rss.replace(bold, f"<p><b>{SPEAKER}</b> Any tips?</p><p><b>Sam Lee</b> {EXCERPT}</p>")
+        with mock.patch.object(util, "get", return_value=mock.Mock(status_code=200, content=rss.encode())):
+            (item,) = fetch.feed_items({"id": "builder", "name": SPEAKER},
+                                       {"type": "rss", "url": "https://builder.example/feed"},
+                                       dt.datetime(2026, 11, 25, tzinfo=dt.timezone.utc))
+        assert item.get("summary_has_turns") is True        # two labelled names, once each, are enough to block
         assert not quotes.matches_item(EXCERPT, item, pages, SPEAKER)
 
 

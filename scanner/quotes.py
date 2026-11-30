@@ -83,7 +83,7 @@ def has_turns(boundaries):
 
 def summary_has_turns(text):
     """Keep the existing feed-summary guard for sources without a transcript snapshot."""
-    return len(_creditable_labels(turn_labels(text, summary=True), minimum=3)) >= 2
+    return len(_creditable_labels(turn_labels(text, summary=True), minimum=1)) >= 2      # any two labelled names
 
 
 def _summary_names_other_speaker(text, speaker):
@@ -105,6 +105,16 @@ def _summary_names_other_speaker(text, speaker):
 def _summary_ok(text, speaker, item):
     return (isinstance(text, str) and not item.get("summary_has_turns") and not summary_has_turns(text)
             and not _summary_names_other_speaker(text, speaker))
+
+
+def _quote_after_own_label(excerpt, speaker, text):
+    """In a summary the quote must sit after the speaker's own "Name:" label, before any later colon."""
+    hay, name = _normalize(text), _normalize(speaker)
+    for qs, _ in _find(_normalize(excerpt), hay):
+        colon = max(hay.rfind(":", 0, qs), hay.rfind("\uff1a", 0, qs))
+        if colon != -1 and re.search(rf"(?<!\w){re.escape(name)}(?:\s*\([^()]*\))?\s*$", hay[:colon]):
+            return True
+    return False
 
 
 def _starts_with_name(text):
@@ -138,11 +148,11 @@ def quote_in_turn(excerpt, speaker, text):
         if label != name:
             continue
         for j in range(i, end):
+            if _starts_with_name(lines[j][start:] if j == i else lines[j]):
+                break                 # a line in this turn opens with a name: it may be someone else's inline label
             line = _normalize(lines[j])
             offset = len(_normalize(lines[i][:start])) if j == i else 0
             matches = _find(needle, line[offset:])
-            if matches and _starts_with_name(lines[j][start:] if j == i else lines[j]):
-                break                 # the quote's line opens with a name: it may be someone else's inline label
             if matches:
                 through_quote = _normalize(" ".join(lines[i:j] + [line[:offset + matches[0][1]]]))
                 if not any(_find(other, through_quote) for other in other_names):
@@ -251,10 +261,10 @@ def matches_item(excerpt, item, pages, speaker=None, byline_ok=False):
         summary = texts[1] if len(texts) > 1 else None
         return quote_near_speaker(excerpt, speaker, text) or bool(
             byline_ok and in_byline(speaker, text) and quote_found(excerpt, text)) or bool(
-            summary is not None and _summary_ok(summary, speaker, item) and quote_near_speaker(excerpt, speaker, summary, after=0))
-    # in a summary the name must come before the quote: a name after it may be the next speaker's label
+            summary is not None and _summary_ok(summary, speaker, item) and _quote_after_own_label(excerpt, speaker, summary))
+    # a summary backs a take only as the speaker's own labelled words ("Ada Builder: ...")
     return (is_source_person(speaker, item.get("source")) and _summary_ok(text, speaker, item)
-            and quote_near_speaker(excerpt, speaker, text, after=0))
+            and _quote_after_own_label(excerpt, speaker, text))
 
 
 HTTPS_LINK = re.compile(r"^https://[^\"'<>@/\s]+(?:/[^\"'<>\s]*)?$")      # the same shape mcp/server.mjs httpsOnly() accepts
