@@ -108,11 +108,12 @@ def _summary_ok(text, speaker, item):
 
 
 def _quote_after_own_label(excerpt, speaker, text):
-    """In a summary the quote must sit after the speaker's own "Name:" label, before any later colon."""
+    """In a summary the quote must start within SPEAKER_WINDOW characters after the speaker's own "Name:" label,
+    before any later colon."""
     hay, name = _normalize(text), _normalize(speaker)
     for qs, _ in _find(_normalize(excerpt), hay):
         colon = max(hay.rfind(":", 0, qs), hay.rfind("\uff1a", 0, qs))
-        if colon != -1 and re.search(rf"(?<!\w){re.escape(name)}(?:\s*\([^()]*\))?\s*$", hay[:colon]):
+        if colon != -1 and qs - colon <= SPEAKER_WINDOW and re.search(rf"(?<!\w){re.escape(name)}(?:\s*\([^()]*\))?\s*$", hay[:colon]):
             return True
     return False
 

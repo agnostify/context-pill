@@ -255,7 +255,7 @@ def test_transcript_reviewer_probes():
     footer = base + quote + f"<p>{guest}</p><p>{discussion} {subscribe}.</p><p>Appears in episode</p><p>{host}</p>"
     essay = (f"<h3>{guest}</h3><p>The author writes that {excerpt.lower()} and many listeners agreed.</p>"
              f"<h3>{host}</h3><p>{discussion}</p>") * 12
-    guest_list = pair * 4 + f"<p>{host}</p><p>We had guests like</p><p>{guest}</p>" + quote + f"<p>{host}</p><p>{discussion}</p>"
+    guest_list = pair * 10 + f"<p>{host}</p><p>We had guests like</p><p>{guest}</p>" + quote + f"<p>{host}</p><p>{discussion}</p>"
     probes = (
         ("inline bold", base + f"<p><b>Sam Lee</b> {excerpt}.</p>" + tail, excerpt, host),
         ("inline strong", base + f"<p><strong>Sam Lee</strong> {excerpt}.</p>" + tail, excerpt, host),
@@ -274,6 +274,11 @@ def test_transcript_reviewer_probes():
         ("essay unclosed headings", essay.replace("</h3>", "<p>"), excerpt, guest),
         ("guest named at a paragraph end", base + f"<p>My guest today is <a href='https://x.example'>{guest}</a></p>"
          f"<p>{excerpt}, and more on that from me.</p>" + tail, excerpt, guest),
+        ("emphasised one-word label, lowercase speech", base + f"<p><em>Swyx</em> so my view is that we should {excerpt.lower()}.</p>"
+         + tail, excerpt.lower(), host),
+        ("caption inside a turn", base.replace(f"<p>{guest}</p><p>{discussion}</p>",
+         f"<p>{guest}</p><p>{discussion}</p><figure><img src='x.png'><figcaption>{excerpt}, says the caption writer.</figcaption></figure>", 1)
+         + tail, excerpt, guest),
         ("one-word bold label, lowercase speech", base + f"<p><b>Swyx</b> so my view is that we should {excerpt.lower()}.</p>"
          + tail, excerpt.lower(), host),
         ("bold label after a line break", base + f"<p>{discussion}<br><b>Swyx</b> so my view is that we should {excerpt.lower()}.</p>"
@@ -421,7 +426,9 @@ def test_snapshot_limits():
         html = f"Before{inner}After"
         expected = "Before Middle After" if tag != "hr" else "Before After"
         assert util.html_to_text(html, keep_lines=False).encode() == expected.encode(), tag
-        assert util.html_to_text(html, keep_lines=True) == expected.replace(" ", "\n"), tag
+        if tag == "figcaption":
+            expected = f"Before {util.UNKNOWN_SPEAKER}_Middle After"      # a caption is an unknown-speaker line
+        assert util.html_to_text(html, keep_lines=True) == expected.replace(" ", "\n").replace("_", " "), tag
     for tag in ("b", "strong", "em", "i", "span", "u", "mark", "a"):
         html = f"<p>Before <{tag}>Sam Lee</{tag}> After</p>"
         assert util.html_to_text(html, keep_lines=False).encode() == b"Before Sam Lee After", tag
@@ -429,7 +436,7 @@ def test_snapshot_limits():
     assert util.html_to_text("<p><b>Sam Lee</b> one</p>", keep_lines=True, summary=True) == "Sam Lee\none"
     assert quotes.UNKNOWN_SPEAKER == util.UNKNOWN_SPEAKER
     started = time.monotonic()
-    for hostile in ("<h3>x" * 20000, "<h3 " * 50000, "<p " * 50000, "<p><span>" * 20000):
+    for hostile in ("<h3>x" * 20000, "<h3 " * 50000, "<p " * 50000, "<p><span>" * 20000, "<h3>" * 1000 + "<" * 190000):
         util.html_to_text(hostile, keep_lines=True)
     assert time.monotonic() - started < 10, "html_to_text is too slow on unclosed tags"
     assert util.html_to_text("<h3>Sam <b>Lee</b></h3><p>After</p>", keep_lines=True) == f"{util.UNKNOWN_SPEAKER} Sam Lee\n\nAfter"
@@ -527,6 +534,8 @@ def test_summary_quotes():
                                    pages, "Guido van Rossum")
         assert not quotes.matches_item(EXCERPT, own | {"summary": f"Bob Troll told {SPEAKER}: {EXCERPT}"}, pages, SPEAKER)
         assert not quotes.matches_item(EXCERPT, own | {"summary": f"Bob Troll says {EXCERPT} {SPEAKER}: I disagree."}, pages, SPEAKER)
+        far = own | {"summary": f"{SPEAKER} " + "introduces a long interview with a guest " * 7 + f"who says {EXCERPT}"}
+        assert not quotes.matches_item(EXCERPT, far | {"summary": f"{SPEAKER}: " + far["summary"][len(SPEAKER) + 1:]}, pages, SPEAKER)
         assert not quotes.matches_item(EXCERPT, own | {"summary": f"{SPEAKER}: hi. Bob Troll\uff1a {EXCERPT}"}, pages, SPEAKER)
         assert not quotes.matches_item(EXCERPT, own | {"transcript": True}, pages, SPEAKER)
         path = pages / "page.txt"

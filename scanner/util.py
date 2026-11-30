@@ -211,6 +211,8 @@ def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
             # Bounded patterns that never scan past the next heading tag, so a hostile page can't make this slow.
             s = re.sub(r"(?is)<h[1-6]\b[^<>]{0,500}>((?:(?!</?h[1-6]\b).){0,2000}?)</h[1-6]\s*>", _heading_line, s)
             s = re.sub(r"(?i)<h[1-6]\b[^<>]{0,500}>\s*", f"\n{UNKNOWN_SPEAKER} ", s)     # an unclosed heading
+            # A caption is editorial text, never speech: it becomes an unknown-speaker line like a heading.
+            s = re.sub(r"(?is)<figcaption\b[^<>]{0,500}>((?:(?!</?figcaption\b).){0,2000}?)</figcaption\s*>", _heading_line, s)
             # A paragraph whose first text is bold or emphasised may be an inline label ("<p><b>Sam Lee</b> words"): end the turn
             # first, so its words are credited to nobody. A whole-paragraph bold name still reads as that label.
             s = re.sub(r"(?i)(<(?:p|div|li|blockquote|dd|td|br|section|article)\b[^<>]{0,500}>)((?:\s|&nbsp;|&#160;|&#xa0;|"
@@ -218,7 +220,7 @@ def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
         else:
             tags += "|/b|/strong"   # summaries: a bold name also starts a line, so labelled summaries are detected
         s = re.sub(rf"(?i)</?(?:{tags})(?=[\s/>])[^<>]{{0,500}}>", "\n", s)
-    s = re.sub(r"(?s)<[^>]+>", " ", s)
+    s = re.sub(r"<[^<>]*>", " ", s)          # never spans a "<", so runs of unclosed tags stay fast
     s = html.unescape(s)
     if keep_lines:
         s = "\n".join(re.sub(r"[ \t\u00a0]+", " ", line).strip() for line in s.splitlines())
