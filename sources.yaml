@@ -1335,7 +1335,7 @@ sources:
 - id: x-discovery
   name: X (private discovery signal)
   enabled: false
-  disabled_reason: Disabled until X approves this use case in writing. Nothing from X is ever published here.
+  disabled_reason: This is a private discovery trial outside the scanner (METHOD.md section 1). The scanner does not fetch X, and nothing from X is published here.
 - id: instagram
   name: Instagram
   enabled: false
@@ -1369,7 +1369,7 @@ breaking:
   x:
     enabled: false
     weight: 1.0
-    note: Off while the x-discovery source above stays disabled. Handles live outside this public file (WORK/breaking/x_accounts.txt); X links
+    note: Off. This switch is separate from the x-discovery entry above, which also stays disabled, and the private X trial gives Breaking no ranking data. Handles live outside this public file (WORK/breaking/x_accounts.txt); X links
       are never published, X counts only rank stories.
   reddit:
     weight: 0.9

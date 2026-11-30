@@ -179,3 +179,4 @@ Every add, drop, tier change and audit result is logged here.
 - 2026-11-28: audit of 2026-11-28-72b16f74 (Simon Willison): pass (Verdict: pass. Source: https://simonwillison.net/2026/Nov/27/datasette-charts/)
 - 2026-11-29: audit of 2026-11-29-118f805e (Simon Willison): pass (Verdict: pass. Sources: https://docs.ideogram.ai/prompting/json-prompting, https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/)
 - 2026-11-29: queued Dwarkesh Podcast (dwarkesh) under the 3-per-week cap, as a transcript source; maintainer-named.
+- 2026-11-29: replaced the "until X approves in writing" promise with a dated private X discovery trial outside the scanner (METHOD.md section 1); x-discovery stays disabled and nothing from X is published.

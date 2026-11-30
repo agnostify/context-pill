@@ -90,7 +90,7 @@ add("importai", "Import AI (Jack Clark)", "https://importai.substack.com", [rss(
 
 # --- Disabled until a register entry is complete (METHOD.md section 1) ---
 for id, name, why in [
-    ("x-discovery", "X (private discovery signal)", "Disabled until X approves this use case in writing. Nothing from X is ever published here."),
+    ("x-discovery", "X (private discovery signal)", "This is a private discovery trial outside the scanner (METHOD.md section 1). The scanner does not fetch X, and nothing from X is published here."),
     ("instagram", "Instagram", "Never fetched (login wall, automated-collection terms). Manual lane only: the maintainer pastes a caption or guide keyword."),
     ("arxiv", "arXiv API", "Disabled until registered (spaced-request etiquette, per-paper licenses)."),
     ("hf-api", "Hugging Face API", "Disabled until registered."),

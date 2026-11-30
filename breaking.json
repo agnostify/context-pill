@@ -15,7 +15,7 @@
  "platforms_missing": [
   {
    "platform": "X",
-   "reason": "off (X stays disabled in the registry until X approves this use)"
+   "reason": "switched off and not fetched by the scanner"
   }
  ],
  "stories": [

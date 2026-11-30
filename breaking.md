@@ -27,4 +27,4 @@ _Ranked by engagement, not verified. Check the linked source before acting._ Upd
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
-Missing from this update: X (off (X stays disabled in the registry until X approves this use)).
+Missing from this update: X (switched off and not fetched by the scanner).

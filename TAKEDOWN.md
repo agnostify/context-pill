@@ -14,3 +14,5 @@ Tell us the item id (looks like `2026-10-16-1a2b3c4d`) or the URL, and what you 
 3. If you ask us to stop tracking you, your source is set to `enabled: false` in `sources.yaml` with the reason "opt-out", and the scanner stops fetching it the same day.
 
 **What we publish in the first place:** our own short summaries, links, attribution, and at most one quote of 25 words or fewer per item. No full transcripts, re-hosted video, images, or personal data beyond public names. Nothing from X (Twitter) is published here.
+
+**The private X discovery list:** to be dropped from the private list used by the X discovery trial (METHOD.md section 1), email us your X handle or name. We remove you within 24 hours if you are on it, and we do not confirm who is on the list.
