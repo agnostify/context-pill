@@ -206,6 +206,14 @@ def _strip_comments(s):
     as empty comments). An unclosed comment runs to the end. Returns the text and whether any removed comment held
     markup ("<" or ">"), which means it may sit inside a tag or have hidden a speaker label."""
     out, pos, marker, spans_markup = [], 0, " ", False
+    next_end = {"-->": -2, "--!>": -2}             # cached next position of each closer (-2: not searched yet)
+
+    def find_end(closer, at):
+        if next_end[closer] == -1 or (next_end[closer] >= at):
+            return next_end[closer]
+        next_end[closer] = s.find(closer, at)
+        return next_end[closer]
+
     while (start := s.find("<!--", pos)) != -1:
         out.append(s[pos:start])
         body = start + 4
@@ -213,7 +221,7 @@ def _strip_comments(s):
             out.append(marker)
             pos = s.index(">", body) + 1
             continue
-        ends = [i for i in (s.find("-->", body), s.find("--!>", body)) if i != -1]
+        ends = [i for i in (find_end("-->", body), find_end("--!>", body)) if i != -1]
         end = min(ends) if ends else len(s)
         spans_markup = spans_markup or "<" in s[body:end] or ">" in s[body:end]
         if not ends:
@@ -244,11 +252,18 @@ def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
             tags += "|/b|/strong"   # summaries: a bold name also starts a line, so labelled summaries are detected
         s = re.sub(rf"(?i)</?(?:{tags})(?=[\s/>])[^<>]{{0,500}}>", "\n", s)
     s = re.sub(r"<[^<>]*>", " ", s)          # never spans a "<", so runs of unclosed tags stay fast
-    if keep_lines and not summary:
-        # A raw "<" left here is broken markup (real text arrives escaped), so its line credits nobody. A comment that
-        # held markup may have hidden a speaker label, so then no line on the page can be a label.
-        s = "\n".join(f"{UNKNOWN_SPEAKER} {line}" if comment_spans_markup or "<" in line else line for line in s.split("\n"))
-    s = html.unescape(s)
+    broken = [("<" in line) for line in s.split("\n")] if keep_lines and not summary else None
+    if broken is not None:
+        # A raw "<" left here is broken markup (real text arrives escaped). Each source line is unescaped on its own,
+        # so an encoded line break inside it inherits its mark. A comment that held markup may have hidden a speaker
+        # label, so then no line on the page can be a label.
+        parts = []
+        for bad, line in zip(broken, s.split("\n")):
+            for piece in html.unescape(line).splitlines() or [""]:
+                parts.append(f"{UNKNOWN_SPEAKER} {piece}" if bad or comment_spans_markup else piece)
+        s = "\n".join(parts)
+    else:
+        s = html.unescape(s)
     if keep_lines:
         s = "\n".join(re.sub(r"[ \t\u00a0]+", " ", line).strip() for line in s.splitlines())
         return re.sub(r"\n{3,}", "\n\n", s).strip()[:limit]
