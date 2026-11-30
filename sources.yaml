@@ -1308,6 +1308,30 @@ sources:
     stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: Long, frequent posts.
+- id: dwarkesh
+  name: Dwarkesh Podcast (Dwarkesh Patel)
+  home_url: https://www.dwarkesh.com
+  kind: expert
+  seed: false
+  enabled: false
+  disabled_reason: 'queued: at most 3 new sources a week (METHOD.md section 5)'
+  transcript: true
+  snapshot_chars: 200000
+  feeds:
+  - type: rss
+    url: https://www.dwarkesh.com/feed
+  research_criteria:
+  - 'Takes are logged as attributed opinion: we check the words are on the linked page, not that they are right'
+  - Podcast guest claims attributed to the guest only where the transcript's own speaker label credits them
+  register:
+    route: rss/atom
+    basis: Public RSS/Atom feed the publisher offers for syndication; robots.txt checked at fetch time (2026-11-29 it allows /p/ episode pages, not /p/*/comment/)
+    terms: Not separately reviewed; feed published for syndication. Substack episode pages are read only within the same per-host limits.
+    republish: Our own one-to-two sentence summary, a link, attribution, at most one quote of <=25 words and <=300 characters
+    limit: 1 feed fetch/day; <=20 page fetches/day/site; <=1 request per 2 s; <=30 requests/day/host
+    stop_rule: Stop the host for the day on 403/429; stop on a robots or terms change, or on opt-out
+    opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
+  notes: Long labelled transcripts on each episode page.
 - id: x-discovery
   name: X (private discovery signal)
   enabled: false
