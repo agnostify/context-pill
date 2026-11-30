@@ -658,6 +658,21 @@ def test_take_guards():
         assert drop == [] and "original date not found" in (raw / "run.log").read_text()
 
 
+def test_also_seen_in_enabled_only():
+    with tempfile.TemporaryDirectory() as tmp:
+        repo, work, raw = fixture(Path(tmp), ("builder", "second", "queued"))
+        reg = yaml.safe_load((repo / "sources.yaml").read_text())
+        reg["sources"][2]["enabled"] = False
+        (repo / "sources.yaml").write_text(yaml.safe_dump(reg))
+        url = "https://builder.example/release"
+        fact = take(url, "Example mode shipped in 1.2", category="release", excerpt=None,
+                    verification={"status": "verified", "method": "release notes"},
+                    evidence=[{"url": url + "-notes", "kind": "primary"}], also_seen_in=["second", "queued", "builder"])
+        items = [{"source_id": "builder", "url": url, "published": DAY, "summary": ""}]
+        drop, *_ = publish(repo, work, raw, [fact], items)
+        assert [d["also_seen_in"] for d in drop] == [["second"]], drop    # a queued source is never credited
+
+
 def test_publication():
     with tempfile.TemporaryDirectory() as tmp:
         repo, work, raw = fixture(Path(tmp), ("builder", "second"))
@@ -786,6 +801,7 @@ if __name__ == "__main__":
     test_summary_quotes()
     test_take_guards()
     test_extraction_stages_items_without_missing_snapshots()
+    test_also_seen_in_enabled_only()
     test_publication()
     test_caps_and_audit_paths()
     print("takes tests: OK")
