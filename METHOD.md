@@ -15,9 +15,9 @@ A source is only fetched if its entry in `sources.yaml` has a complete register:
 
 **What we publish:** our own summary, a link, attribution to the source, and at most one quote of 25 words or fewer. No transcripts, re-hosted video or images.
 
-**Never used:** Instagram (never fetched; when a creator's reel matters, a human pastes the caption or the guide keyword), scraping that breaks a site's terms, logged-in sessions, Apify or similar scrapers.
+**Never used:** Instagram (never fetched; when a creator's reel matters, a human pastes the caption or the guide keyword), scraping that breaks a site's terms, logged-in sessions in the scanner (the one exception is the private X trial below, which runs inside xAI's Grok and feeds nothing to the scanner), Apify or similar scrapers.
 
-**X (Twitter):** off. It may later be used as a private discovery signal only, after X approves the use case in writing. Even then nothing from X is published here: no post text, quotes, links, IDs or handles. A claim spotted on X gets published only if it is verified against a non-X primary source, and that source is what we cite.
+**X (Twitter):** a private two-week discovery trial, from 2026-12-01 to no later than 2026-12-17. A helper reads recent posts from a private list of people through xAI's Grok, in a signed-in scheduled routine, at most ten searches a day. The daily link file keeps only a private account number and the link; a private run log keeps dates and search counts. We follow a link only to a non-X page. The scanner fetches nothing from X, and nothing from X is published here: no post text, quotes, links, handles or post ids. Breaking's X switch stays off. We use trial links only for private counting. The daily feed may still publish the same take on its own if it reaches us through a normal source. To be left off the private list, see TAKEDOWN.md. When the trial ends, this line goes back to off.
 
 **Disabled until registered:** arXiv API, Hugging Face API, Hacker News (Algolia), GitHub search and Trending, Reddit.
 

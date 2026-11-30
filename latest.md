@@ -28,7 +28,7 @@ _Ranked by engagement, not verified. Check the linked source before acting._ Upd
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
-Missing from this update: X (off (X stays disabled in the registry until X approves this use)).
+Missing from this update: X (off (the scanner never fetches X; see METHOD.md section 1)).
 <!-- breaking:end -->
 
 Source-checked AI releases, tools and techniques; each item shows how it was checked. Day 45 of the scanner.

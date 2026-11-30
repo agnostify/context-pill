@@ -60,7 +60,7 @@ Above the checked claims, `latest.md` and `latest.json` (key `breaking`) carry a
 
 - **Reddit:** r/LocalLLaMA, r/MachineLearning, r/OpenAI, r/ClaudeAI, r/singularity and r/ChatGPTCoding, through the Arctic Shift archive API (reddit.com's robots.txt disallows crawlers). Arctic Shift often records upvotes soon after posting, so they're understated (shown with *), and comments weigh more.
 - **Company releases:** the lab feeds already in `sources.yaml`. They count when Reddit (or X) picks them up.
-- **X:** off for now (see `x-discovery` in `sources.yaml`). When it's on, X counts help rank stories, but X links are never published.
+- **X:** off in the scanner (see `x-discovery` in `sources.yaml`). A private two-week discovery trial runs outside the scanner and publishes nothing from X (METHOD.md section 1). If Breaking's X switch is ever turned on, X counts help rank stories, but X links are never published.
 - **Score:** raw engagement (Reddit: upvotes + 5 × comments on Arctic Shift snapshots) is summed per platform for each story, put on a log scale against the platform's reference (the 99th percentile of the last 14 days), and weighted by platform. Then: best platform + half of the others, +20% per extra platform, halved every 48 hours of age. Raw counts are published next to every story.
 
 Files: `breaking.json` (schema: `schema/breaking.schema.json`) and `breaking.md`. Code: `scanner/breaking.py`. Refresh: `scanner/breaking.sh`.
