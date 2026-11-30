@@ -1335,7 +1335,7 @@ sources:
 - id: x-discovery
   name: X (private discovery signal)
   enabled: false
-  disabled_reason: Private two-week discovery trial outside the scanner (METHOD.md section 1). The scanner never fetches X and nothing from X is published here.
+  disabled_reason: This is a private discovery trial outside the scanner (METHOD.md section 1). The scanner does not fetch X, and nothing from X is published here.
 - id: instagram
   name: Instagram
   enabled: false

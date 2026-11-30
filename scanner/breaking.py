@@ -2,7 +2,7 @@
 Usage: python -m scanner.breaking [--hours 24] [--dry-run] [--date YYYY-MM-DD]
 It never touches trust scores or verification statuses, and its stories are never "checked claims".
 Sources (the `breaking:` block in sources.yaml, weights X > Reddit > company):
-- X: off unless breaking.x.enabled (the registry keeps X disabled; the private X trial in METHOD.md section 1 runs outside the scanner). Then X API v2 when
+- X: off unless breaking.x.enabled (the registry keeps X disabled, and the private X trial in METHOD.md section 1 runs outside the scanner). Then X API v2 when
   X_BEARER_TOKEN and CP_X_API_BASE (the v2 API base URL; kept out of this repo, whose gate bans X URLs) are set, else an agent-supplied WORK/breaking/connector_x.json, else skipped with a note. Handles live
   in WORK/breaking/x_accounts.txt (never in this public repo). X counts rank stories; X links are never published.
 - Reddit: reddit.com/robots.txt disallows all crawlers, so posts come from the Arctic Shift API. Its upvotes are a
@@ -221,7 +221,7 @@ def _x_item(handle, pid, text, created, m, urls, agg):
 def fetch_x(c, since, work, log):
     xc = c.get("x") or {}
     if not xc.get("enabled"):
-        return [], "off (the scanner never fetches X; see METHOD.md section 1)"
+        return [], "off (the scanner does not fetch X, as METHOD.md section 1 explains)"
     accts = _x_accounts(work)
     tok, api = os.environ.get("X_BEARER_TOKEN"), (os.environ.get("CP_X_API_BASE") or "").rstrip("/")
     conn = work / "breaking" / "connector_x.json"

@@ -27,4 +27,4 @@ _Ranked by engagement, not verified. Check the linked source before acting._ Upd
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
-Missing from this update: X (off (the scanner never fetches X; see METHOD.md section 1)).
+Missing from this update: X (off (the scanner does not fetch X, as METHOD.md section 1 explains)).
