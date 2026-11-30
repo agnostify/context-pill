@@ -90,7 +90,7 @@ def _summary_names_other_speaker(text, speaker):
     """Fail closed: any colon that could end a speaker label must end with the speaker's own full name
     (an optional bracket note such as "(guest)" is allowed). Clock times and URL schemes are ignored."""
     name = _normalize(speaker)
-    for match in re.finditer(":", text):
+    for match in re.finditer("[:\uff1a]", text):
         before, after = text[:match.start()], text[match.end():]
         if (after.startswith("//") and re.search(r"(?i)\bhttps?$", before)) or (re.search(r"\d$", before) and re.match(r"\d", after)):
             continue
@@ -162,7 +162,7 @@ def quote_found(excerpt, text):
     return bool(_find(_normalize(excerpt), _normalize(text)))
 
 
-def quote_near_speaker(excerpt, speaker, text, window=SPEAKER_WINDOW):
+def quote_near_speaker(excerpt, speaker, text, window=SPEAKER_WINDOW, after=SPEAKER_AFTER):
     """True when the quote appears and the speaker's name appears within `window` characters of it, in this one text.
     A name that only appears in the page header or a byline far from the quote does not count."""
     if not all(isinstance(x, str) for x in (excerpt, speaker, text)):
@@ -170,7 +170,7 @@ def quote_near_speaker(excerpt, speaker, text, window=SPEAKER_WINDOW):
     hay = _normalize(text)
     names = _find(_normalize(speaker), hay)
     # a name inside the quote itself ("Boris Cherny says ...") is someone talking about him, not him talking
-    return any((ne <= qs and ne > qs - window) or (ns >= qe and ns < qe + SPEAKER_AFTER)
+    return any((ne <= qs and ne > qs - window) or (ns >= qe and ns < qe + after)
                for qs, qe in _find(_normalize(excerpt), hay) for ns, ne in names)
 
 
@@ -251,9 +251,10 @@ def matches_item(excerpt, item, pages, speaker=None, byline_ok=False):
         summary = texts[1] if len(texts) > 1 else None
         return quote_near_speaker(excerpt, speaker, text) or bool(
             byline_ok and in_byline(speaker, text) and quote_found(excerpt, text)) or bool(
-            summary is not None and _summary_ok(summary, speaker, item) and quote_near_speaker(excerpt, speaker, summary))
+            summary is not None and _summary_ok(summary, speaker, item) and quote_near_speaker(excerpt, speaker, summary, after=0))
+    # in a summary the name must come before the quote: a name after it may be the next speaker's label
     return (is_source_person(speaker, item.get("source")) and _summary_ok(text, speaker, item)
-            and quote_near_speaker(excerpt, speaker, text))
+            and quote_near_speaker(excerpt, speaker, text, after=0))
 
 
 HTTPS_LINK = re.compile(r"^https://[^\"'<>@/\s]+(?:/[^\"'<>\s]*)?$")      # the same shape mcp/server.mjs httpsOnly() accepts

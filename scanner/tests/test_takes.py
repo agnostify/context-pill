@@ -267,6 +267,15 @@ def test_transcript_reviewer_probes():
         ("footer byline", footer, subscribe, guest),
         ("penultimate speech before bare byline", footer, excerpt, host),
         ("essay headings", essay, excerpt, guest),
+        ("essay CRLF headings", essay.replace("<h3>", "<h3>\r\n ").replace("</h3>", "\r\n</h3>"), excerpt, guest),
+        ("essay entity headings", essay.replace("<h3>", "<h3>&#10;").replace("</h3>", "&NewLine;</h3>"), excerpt, guest),
+        ("essay mismatched headings", essay.replace("</h3>", "</h4>"), excerpt, guest),
+        ("essay unclosed headings", essay.replace("</h3>", "<p>"), excerpt, guest),
+        ("guest named at a paragraph end", base + f"<p>My guest today is <a href='https://x.example'>{guest}</a></p>"
+         f"<p>{excerpt}, and more on that from me.</p>" + tail, excerpt, guest),
+        ("one-word bold label", base + f"<p><b>Dwarkesh</b> {excerpt}, and there is more to say about that.</p>" + tail,
+         excerpt, host),
+        ("bold label with a role", base + f"<p><b>Sam Lee (host)</b> {excerpt}, and there is more to say.</p>" + tail, excerpt, host),
         ("essay bold headings", essay.replace("<h3>", "<h3><strong>").replace("</h3>", "</strong></h3>"), excerpt, guest),
         ("creditable bold name in another turn", base + f"<p><b>{guest}</b> is overlooking that {excerpt.lower()}.</p>" + tail,
          excerpt.lower(), guest),
@@ -491,6 +500,8 @@ def test_summary_quotes():
         assert quotes.matches_item(EXCERPT, {"source": "Guido van Rossum", "summary": f"Guido van Rossum: {EXCERPT}"},
                                    pages, "Guido van Rossum")
         assert not quotes.matches_item(EXCERPT, own | {"summary": f"Bob Troll told {SPEAKER}: {EXCERPT}"}, pages, SPEAKER)
+        assert not quotes.matches_item(EXCERPT, own | {"summary": f"Bob Troll says {EXCERPT} {SPEAKER}: I disagree."}, pages, SPEAKER)
+        assert not quotes.matches_item(EXCERPT, own | {"summary": f"{SPEAKER}: hi. Bob Troll\uff1a {EXCERPT}"}, pages, SPEAKER)
         assert not quotes.matches_item(EXCERPT, own | {"transcript": True}, pages, SPEAKER)
         path = pages / "page.txt"
         path.write_text("The page has other material.")

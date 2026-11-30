@@ -195,6 +195,12 @@ def url_alive(url):
 UNKNOWN_SPEAKER = "\u00a7"      # a line no speaker label can match: it ends the current turn and credits nobody
 
 
+def _heading_line(m):
+    """One unknown-speaker line per heading, whatever line breaks or entities its text carries."""
+    text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", m[1])).split())
+    return f"\n{UNKNOWN_SPEAKER} {html.escape(text, quote=False)}\n"
+
+
 def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
     s = re.sub(r"(?is)<(script|style|noscript|svg|nav|footer|header)[^>]*>.*?</\1>", " ", s)
     if keep_lines:
@@ -202,8 +208,11 @@ def html_to_text(s, limit=20000, keep_lines=False, *, summary=False):
         if not summary:
             tags += "|td|th|figcaption|hr|pre|table|ul|ol|dl"
             # A heading is never a speaker label (essays use name headings), so it becomes an unknown-speaker line.
-            s = re.sub(r"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>",
-                       lambda m: f"\n{UNKNOWN_SPEAKER} " + re.sub(r"<[^>]+>", " ", m[2]).replace("\n", " ") + "\n", s)
+            s = re.sub(r"(?is)<h[1-6]\b[^>]*>(.*?)</h[1-6]\s*>", _heading_line, s)
+            s = re.sub(r"(?i)<h[1-6]\b[^>]*>", f"\n{UNKNOWN_SPEAKER} ", s)        # an unclosed heading
+            # A paragraph that opens with bold text may be an inline label ("<p><b>Sam Lee</b> words"): end the turn
+            # first, so its words are credited to nobody. A whole-paragraph bold name still reads as that label.
+            s = re.sub(r"(?i)(<(?:p|div|li|blockquote|dd|td)\b[^>]*>)(\s*<(?:b|strong)\b)", rf"\1\n{UNKNOWN_SPEAKER}\n\2", s)
         else:
             tags += "|/b|/strong"   # summaries: a bold name also starts a line, so labelled summaries are detected
         s = re.sub(rf"(?i)</?(?:{tags})(?=[\s/>])[^>]*>", "\n", s)
