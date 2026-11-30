@@ -4,26 +4,20 @@
 
 ## Breaking AI News
 
-_Ranked by engagement, not verified. Check the linked source before acting._ Updated Nov 29, 6:09 PM PT; refreshed about every 6 hours.
+_Ranked by engagement, not verified. Check the linked source before acting._ Updated Nov 30, 6:10 AM PT; refreshed about every 6 hours.
 
-1. **[Building an unpopular world. New polling data shows Americans do not view Silicon Valley’s visions of AI utopia and Jobless World as actually positive](https://www.reddit.com/r/singularity/comments/1y8hn6r/building_an_unpopular_world_new_polling_data/)**
-   - Reddit (r/singularity): 265 upvotes*, 240 comments · source: r/singularity
-   - `b-b0c9baf329`
-2. **[A top mathematician confirms OpenAI just cracked 4 famous unsolved math problems in a single week, including a decades-old "Holy Grail" behind global logistics and airline scheduling](https://www.reddit.com/r/singularity/comments/1y8ij65/a_top_mathematician_confirms_openai_just_cracked/)**
-   - Reddit (r/singularity): 592 upvotes*, 89 comments · source: r/singularity
-   - `b-fce8cfb52b`
+1. **[4 years ago today, OpenAI quietly released a 'research preview' called ChatGPT](https://www.reddit.com/r/singularity/comments/1y906fx/4_years_ago_today_openai_quietly_released_a/)**
+   - Reddit (r/singularity): 763 upvotes*, 87 comments · source: r/singularity
+   - `b-15b0bbe454`
+2. **[Looped Qwen3.8-27B: Retrofitting Recurrent Depth onto a Frozen Open Model](https://www.reddit.com/r/LocalLLaMA/comments/1y8t2wh/looped_qwen3827b_retrofitting_recurrent_depth/)**
+   - Reddit (r/LocalLLaMA): 511 upvotes*, 101 comments · source: r/LocalLLaMA
+   - `b-8eb6d20266`
 3. **[Google DeepMind chief Kavukcuoglu says the recent leap in AI capabilities comes from recursive self-improvement](https://www.reddit.com/r/singularity/comments/1y8pqh5/google_deepmind_chief_kavukcuoglu_says_the_recent/)**
-   - Reddit (r/singularity): 288 upvotes*, 47 comments · source: r/singularity
-   - `b-87d350ddd9`
-4. **[This PCIe 5.0 Expansion Card Turns A Single x16 Slot Into Four GPU Connections, Opening Up New Possibilities For Local AI Rigs](https://www.reddit.com/r/LocalLLaMA/comments/1y8bk3b/this_pcie_50_expansion_card_turns_a_single_x16/)**
-   - Reddit (r/LocalLLaMA): 452 upvotes*, 113 comments · source: r/LocalLLaMA
-   - `b-b033ab1a21`
-5. **[Andrew Yang says JPMorgan CEO Jamie Dimon is calling AI labs "all the time" over fears AI could hack the financial system and alter bank balances](https://www.reddit.com/r/singularity/comments/1y8gfh5/andrew_yang_says_jpmorgan_ceo_jamie_dimon_is/)**
-   - Reddit (r/singularity): 192 upvotes*, 34 comments · source: r/singularity
-   - `b-f024322a21`
-6. **[Hugging Face disables five poisoned models but a copy stayed on Ollama](https://www.reddit.com/r/LocalLLaMA/comments/1y8939x/hugging_face_disables_five_poisoned_models_but_a/)**
-   - Reddit (r/LocalLLaMA): 316 upvotes*, 58 comments · source: r/LocalLLaMA
-   - `b-ca1efb3fc7`
+   - Reddit (r/singularity): 688 upvotes*, 120 comments · source: r/singularity
+   - `b-ec0bad52b4`
+4. **[OPENAI PRESS RELEASE: The Future of Intelligence Is Approximately Whatever You Had Before™](https://www.reddit.com/r/OpenAI/comments/1y94s0r/openai_press_release_the_future_of_intelligence/)**
+   - Reddit (r/OpenAI): 91 upvotes*, 28 comments · source: r/OpenAI
+   - `b-f4f2cff7b1`
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
