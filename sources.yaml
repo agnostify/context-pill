@@ -1382,9 +1382,14 @@ breaking:
     - LocalLLaMA
     - MachineLearning
     - OpenAI
-    - ClaudeAI
     - singularity
     - ChatGPTCoding
+    paused:
+    - name: ClaudeAI
+      since: '2026-11-30'
+      reason: Arctic Shift returns HTTP 422 for r/ClaudeAI on every Breaking refresh, even after the one-retry fix (#36).
+      re_enable: When a direct Arctic Shift posts/search query for subreddit=ClaudeAI returns 200 again, move ClaudeAI back into subreddits (between
+        OpenAI and singularity) and delete this entry.
   company:
     weight: 0.8
     prior: 0.55
