@@ -181,3 +181,4 @@ Every add, drop, tier change and audit result is logged here.
 - 2026-11-29: queued Dwarkesh Podcast (dwarkesh) under the 3-per-week cap, as a transcript source; maintainer-named.
 - 2026-11-29: replaced the "until X approves in writing" promise with a dated private X discovery trial outside the scanner (METHOD.md section 1); x-discovery stays disabled and nothing from X is published.
 - 2026-11-30: audit of 2026-11-30-6591307d (Simon Willison): pass (Verdict: pass. Source: https://simonwillison.net/2026/Nov/29/sqlite-utils/)
+- 2026-12-01: audit of 2026-12-01-5867d295 (Simon Willison): pass (Verdict: pass. Sources: https://github.com/simonw/datasette/releases/tag/1.0a46, https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/)

@@ -10218,6 +10218,462 @@
    "recheck_on": "2026-12-14",
    "source_id": "simonw",
    "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-75b00592",
+   "date": "2026-12-01",
+   "category": "research",
+   "claim": "Anthropic says an unreleased internal model found CVE-2026-97631, a remote code execution flaw in the TianoCore EDK II network-boot driver, and Claude drafted a patch that maintainers merged in refined form on October 15.",
+   "why_it_matters": "A concrete, dated case of a model finding and helping fix a pre-boot firmware bug in widely used open-source code.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://www.anthropic.com/research/server-firmware-vulnerability",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "Anthropic research page read; EDK II merge and CVE record not independently checked",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "They merged a refined version into the EDK II reference code on October 15.",
+   "excerpt_url": "https://www.anthropic.com/research/server-firmware-vulnerability",
+   "item_url": "https://www.anthropic.com/research/server-firmware-vulnerability",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "anthropic",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-12-01-78b709ea",
+   "date": "2026-12-01",
+   "category": "tool",
+   "claim": "Claude Code's /code-review now follows REVIEW.md files. v2.1.333 added the root REVIEW.md on the default branch, and v2.1.334 adds REVIEW.md files in folders above a committed change.",
+   "why_it_matters": "Teams can write review rules once, scoped per folder, and local reviews will apply them automatically.",
+   "try_this": "In a disposable repo, add a REVIEW.md with your review rules to a folder, commit a change in that folder, update Claude Code to v2.1.334, and run /code-review.",
+   "evidence": [
+    {
+     "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.334",
+     "kind": "primary"
+    },
+    {
+     "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.333",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "GitHub release notes read; no sandbox test",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "local reviews also follow REVIEW.md files in folders above a committed change",
+   "excerpt_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.334",
+   "item_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.334",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "anthropic",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-81f28f1c",
+   "date": "2026-12-01",
+   "category": "tool",
+   "claim": "Codex CLI 0.173.0 lets supported synchronous command and MCP tool hooks set onFailure to block, so a failed PreToolUse check stops the tool from running. Codex also now shares MCP connections by default.",
+   "why_it_matters": "Pre-tool safety checks can now hard-stop risky tool calls instead of only warning.",
+   "try_this": "Update to Codex 0.173.0 and set onFailure to block on a PreToolUse hook, then check that a failing hook stops the tool call.",
+   "evidence": [
+    {
+     "url": "https://github.com/openai/codex/releases/tag/rust-v0.173.0",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "GitHub release notes read; no sandbox test",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "A failed PreToolUse check then prevents the tool from running.",
+   "excerpt_url": "https://github.com/openai/codex/releases/tag/rust-v0.173.0",
+   "item_url": "https://github.com/openai/codex/releases/tag/rust-v0.173.0",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "openai",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-c2f83c49",
+   "date": "2026-12-01",
+   "category": "release",
+   "claim": "OpenAI says Amazon Bedrock Managed Agents for OpenAI is in public preview, and that developers can use Codex and OpenAI frontier models, including Astra, on Amazon Bedrock.",
+   "why_it_matters": "Teams already on AWS can build OpenAI-powered agents inside their existing cloud setup.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://openai.com/index/openai-aws-reinvent-2026",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "OpenAI announcement page read; AWS console not checked",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Amazon Bedrock Managed Agents for OpenAI is available in public preview",
+   "excerpt_url": "https://openai.com/index/openai-aws-reinvent-2026",
+   "item_url": "https://openai.com/index/openai-aws-reinvent-2026",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "openai",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-5fa4eb7f",
+   "date": "2026-12-01",
+   "category": "research",
+   "claim": "Google DeepMind released CellGemma, an open foundation model that predicts how human cells respond to candidate treatments. DeepMind says it helped find drugs that made resistant tumor cells respond to CAR T therapy in lab tests.",
+   "why_it_matters": "An open model for simulating drug and gene effects on cells could cut early wet-lab screening time.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "DeepMind blog read; release exists per lab page, lab findings are DeepMind's claim",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Our new open model predicts how human cells respond to candidate treatments.",
+   "excerpt_url": "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/",
+   "item_url": "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "deepmind",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-12-01-a4c34593",
+   "date": "2026-12-01",
+   "category": "tool",
+   "claim": "Google says Antigravity has rolled out Orchestrator, /swarm and Remote Agents, which coordinate Gemini 4 models on multi-step coding tasks.",
+   "why_it_matters": "Google's coding agent now offers multi-agent orchestration, similar to features in competing coding tools.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "Google blog page names the features; product not tested",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "including Orchestrator, /swarm, and Remote Agents",
+   "excerpt_url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/",
+   "item_url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "deepmind",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-f4685b0e",
+   "date": "2026-12-01",
+   "category": "tool",
+   "claim": "Google DeepMind added Scientific Literature customizations to Antigravity, its agentic science workbench. They turn papers into curated datasets and check citations in manuscripts.",
+   "why_it_matters": "Research teams get an agent workflow for literature review and citation checking.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "DeepMind blog page read; product not tested",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": null,
+   "excerpt_url": null,
+   "item_url": "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "deepmind",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-88d8fb3a",
+   "date": "2026-12-01",
+   "category": "release",
+   "claim": "Google is rolling out a setting that keeps Search Services History on while opting future Search, Maps and Shopping activity out of generative AI model training. The rollout is global over the coming months.",
+   "why_it_matters": "Users and businesses get a separate opt-out from AI training without losing their search history.",
+   "try_this": "Open your Search Services History page and look for the new AI training setting.",
+   "evidence": [
+    {
+     "url": "https://blog.google/products-and-platforms/products/search/search-services-history-controls/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "Google blog post read; rollout is gradual and not checked in an account",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": null,
+   "excerpt_url": null,
+   "item_url": "https://blog.google/products-and-platforms/products/search/search-services-history-controls/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "google-search",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-c701f4e8",
+   "date": "2026-12-01",
+   "category": "tool",
+   "claim": "Astral says its ty Python type checker reached 1.0 and is ready for production use. Astral says it is the default type checker at OpenAI and reports that OpenAI's internal migration to it gave a median 24x speedup and 73% less peak memory.",
+   "why_it_matters": "A fast, production-ready type checker can cut CI time on large Python codebases.",
+   "try_this": "Run ty on a Python repo alongside your current type checker and compare speed and findings.",
+   "evidence": [
+    {
+     "url": "https://astral.sh/blog/ty-1.0",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "Astral's own 1.0 announcement read in the T1 audit (found via Simon Willison's link post); the speedup and memory figures are Astral's report of OpenAI's internal migration",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": null,
+   "excerpt_url": null,
+   "item_url": "https://simonwillison.net/2026/Dec/1/ty/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "simonw",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-12-01-5867d295",
+   "date": "2026-12-01",
+   "category": "tool",
+   "claim": "Datasette 1.0a46's Create table from data dialog can import CSV or TSV files of any size. Files over 1 MB are no longer loaded into memory: they are read a piece at a time and their rows are inserted in batches.",
+   "why_it_matters": "Large spreadsheets can go into a queryable database without command-line tools.",
+   "try_this": "In a throwaway virtual environment, install datasette==1.0a46 (an alpha release) and upload a synthetic CSV a little over 1 MB through the browser upload tool.",
+   "evidence": [
+    {
+     "url": "https://github.com/simonw/datasette/releases/tag/1.0a46",
+     "kind": "primary"
+    },
+    {
+     "url": "https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "Release notes and the maintainer's own post read; no sandbox test",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": true,
+    "audit_verdict": "pass",
+    "audit_note": "Verdict: pass. Sources: https://github.com/simonw/datasette/releases/tag/1.0a46, https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/"
+   },
+   "excerpt": "the files are streamed and parsed in your browser and sent to the Datasette insert API in batches",
+   "excerpt_url": "https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/",
+   "item_url": "https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "simonw",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-7bcff2ce",
+   "date": "2026-12-01",
+   "category": "release",
+   "claim": "Ai2 released DR Tulu 2, an open 4B-parameter deep research agent, along with DR-Anything, its framework for building simulated training environments. Ai2 says it leads open deep research agents on 9 of 10 benchmarks.",
+   "why_it_matters": "A small open research agent could run cheaply in-house for multi-step research tasks.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/allenai/dr-tulu2",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "Ai2 release post read; benchmark lead is the lab's own claim",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "An open deep research agent trained in diverse simulated environments",
+   "excerpt_url": "https://huggingface.co/blog/allenai/dr-tulu2",
+   "item_url": "https://huggingface.co/blog/allenai/dr-tulu2",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "huggingface",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-12-01-75885e54",
+   "date": "2026-12-01",
+   "category": "release",
+   "claim": "IBM released Granite Docling V2, two compact open vision-language models, including a 500M version. They convert a document page into structured output in one step, keeping tables, formulas, code, lists and reading order.",
+   "why_it_matters": "Small open models for turning PDFs into clean structured documents help build data pipelines for AI search over documents.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "IBM release post read; models not run",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "two compact, open models that turn any page into a complete, structured document in a single step",
+   "excerpt_url": "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models",
+   "item_url": "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "huggingface",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-01-2fa78bfb",
+   "date": "2026-12-01",
+   "category": "technique",
+   "claim": "IBM Research says it improved its open-source CUGA agent on the VAKRA benchmark with GPT-OSS-120B by changing the agent harness (tool selection, multi-step execution and answer output) while keeping the model fixed. IBM says it beats a LangGraph ReAct agent.",
+   "why_it_matters": "IBM's results show harness design alone moved agent benchmark scores with the model held fixed.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "IBM Research post read; benchmark comparison is the vendor's own",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "How much can we improve an AI agent without changing its model?",
+   "excerpt_url": "https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra",
+   "item_url": "https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "huggingface",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-12-01-f06b7ff6",
+   "date": "2026-12-01",
+   "category": "release",
+   "claim": "As of November 30, 2026, GitHub deprecated Claude Opus 4.8 (fast) across all Copilot experiences after Anthropic ended access to it. GitHub suggests the latest Claude Opus model as the replacement.",
+   "why_it_matters": "Workflows pinned to Opus 4.8 fast in Copilot need a model switch now.",
+   "try_this": "Check Copilot settings and any integrations for Claude Opus 4.8 (fast) and switch them to the latest Opus.",
+   "evidence": [
+    {
+     "url": "https://blog.github.com/changelog/2026-11-30-claude-opus-4-8-fast-deprecated-on-november-30-2026/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "GitHub changelog read",
+    "checked_at": "2026-12-01T18:39-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Claude Opus 4.8 (fast) is no longer available in the Copilot model picker.",
+   "excerpt_url": "https://blog.github.com/changelog/2026-11-30-claude-opus-4-8-fast-deprecated-on-november-30-2026/",
+   "item_url": "https://blog.github.com/changelog/2026-11-30-claude-opus-4-8-fast-deprecated-on-november-30-2026/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-15",
+   "source_id": "github-changelog",
+   "status_at_publication": "docs-verified"
   }
  ],
  "audits": [
@@ -10561,6 +11017,13 @@
   {
    "date": "2026-11-30",
    "item_id": "2026-11-30-6591307d",
+   "source_id": "simonw",
+   "tier": "T1-seed",
+   "verdict": "pass"
+  },
+  {
+   "date": "2026-12-01",
+   "item_id": "2026-12-01-5867d295",
    "source_id": "simonw",
    "tier": "T1-seed",
    "verdict": "pass"

@@ -27,16 +27,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 6.247
+    alpha: 6.214
     beta: 2.0
     trust_mean: 0.757
-    lb10: 0.56
+    lb10: 0.558
     lb10_basis: decayed
     resolved_tips: 6
     tier: T1-seed
     research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
       full audit'
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-19': 1
       '2026-10-23': 1
@@ -58,7 +58,8 @@ sources:
       '2026-11-21': 1
       '2026-11-23': 1
       '2026-11-24': 2
-    items_seen: 21
+      '2026-12-01': 1
+    items_seen: 22
     scorable_claims: 15
 - id: dario
   name: Dario Amodei (essays)
@@ -92,7 +93,7 @@ sources:
     tier: T1-seed
     research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
       full audit'
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date: {}
     items_seen: 0
     scorable_claims: 0
@@ -127,15 +128,15 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 15.662
+    alpha: 15.557
     beta: 2.0
-    trust_mean: 0.887
-    lb10: 0.786
+    trust_mean: 0.886
+    lb10: 0.785
     lb10_basis: decayed
     resolved_tips: 20
     tier: T2
     research_criterion: main claim checked against one primary or independent source
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-16': 10
       '2026-10-19': 2
@@ -160,8 +161,9 @@ sources:
       '2026-11-21': 1
       '2026-11-24': 5
       '2026-11-26': 1
-    items_seen: 135
-    scorable_claims: 61
+      '2026-12-01': 6
+    items_seen: 141
+    scorable_claims: 63
 - id: openai
   name: OpenAI (and Sam Altman's blog)
   home_url: https://openai.com
@@ -194,16 +196,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 7.85
-    beta: 3.266
+    alpha: 7.805
+    beta: 3.256
     trust_mean: 0.706
-    lb10: 0.527
+    lb10: 0.526
     lb10_basis: decayed
     resolved_tips: 9
     tier: T1-seed
     research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
       full audit'
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-16': 7
       '2026-10-17': 2
@@ -235,8 +237,9 @@ sources:
       '2026-11-26': 6
       '2026-11-27': 1
       '2026-11-28': 1
-    items_seen: 271
-    scorable_claims: 37
+      '2026-12-01': 16
+    items_seen: 287
+    scorable_claims: 39
 - id: deepmind
   name: Google DeepMind / Google AI
   home_url: https://deepmind.google
@@ -268,16 +271,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 6.564
+    alpha: 6.529
     beta: 2.0
     trust_mean: 0.766
-    lb10: 0.575
+    lb10: 0.573
     lb10_basis: decayed
     resolved_tips: 8
     tier: T1-seed
     research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
       full audit'
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-16': 2
       '2026-10-17': 1
@@ -308,8 +311,9 @@ sources:
       '2026-11-22': 1
       '2026-11-23': 1
       '2026-11-24': 8
-    items_seen: 69
-    scorable_claims: 33
+      '2026-12-01': 9
+    items_seen: 78
+    scorable_claims: 36
 - id: karpathy
   name: Andrej Karpathy
   home_url: https://karpathy.ai
@@ -346,7 +350,7 @@ sources:
     tier: T1-seed
     research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
       full audit'
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-11-01': 1
     items_seen: 1
@@ -373,8 +377,8 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 4.057
-    beta: 2.829
+    alpha: 4.041
+    beta: 2.822
     trust_mean: 0.589
     lb10: 0.37
     lb10_basis: undecayed-12mo (low volume)
@@ -382,7 +386,7 @@ sources:
     tier: T1-seed
     research_criterion: 'main claim checked against one primary or independent source (tightened: >1 audit error in last 20); plus the random
       full audit'
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-16': 2
       '2026-10-17': 1
@@ -421,8 +425,9 @@ sources:
       '2026-11-28': 1
       '2026-11-29': 2
       '2026-11-30': 2
-    items_seen: 83
-    scorable_claims: 36
+      '2026-12-01': 7
+    items_seen: 90
+    scorable_claims: 38
 - id: ray
   name: Ray Fu (RayCFU)
   home_url: https://www.raycfu.com
@@ -457,8 +462,8 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.854
-    beta: 2.854
+    alpha: 2.847
+    beta: 2.847
     trust_mean: 0.5
     lb10: 0.247
     lb10_basis: undecayed-12mo (low volume)
@@ -466,7 +471,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-23': 1
       '2026-10-24': 2
@@ -488,7 +493,8 @@ sources:
       '2026-11-27': 2
       '2026-11-28': 1
       '2026-11-29': 1
-    items_seen: 33
+      '2026-12-01': 3
+    items_seen: 36
     scorable_claims: 11
 - id: latentspace
   name: Latent Space (swyx)
@@ -514,15 +520,15 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 11.308
-    beta: 2.832
-    trust_mean: 0.8
-    lb10: 0.658
+    alpha: 11.237
+    beta: 2.825
+    trust_mean: 0.799
+    lb10: 0.657
     lb10_basis: decayed
     resolved_tips: 15
     tier: T2
     research_criterion: main claim checked against one primary or independent source
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-16': 2
       '2026-10-17': 1
@@ -552,7 +558,8 @@ sources:
       '2026-11-26': 2
       '2026-11-27': 1
       '2026-11-28': 2
-    items_seen: 54
+      '2026-12-01': 5
+    items_seen: 59
     scorable_claims: 22
 - id: mollick
   name: Ethan Mollick (One Useful Thing)
@@ -585,10 +592,11 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-11-10': 1
-    items_seen: 1
+      '2026-12-01': 1
+    items_seen: 2
     scorable_claims: 0
 - id: huggingface
   name: Hugging Face Blog
@@ -611,16 +619,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 7.104
+    alpha: 7.065
     beta: 2.0
-    trust_mean: 0.78
-    lb10: 0.598
+    trust_mean: 0.779
+    lb10: 0.596
     lb10_basis: decayed
     resolved_tips: 7
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-20': 1
       '2026-10-22': 5
@@ -642,8 +650,9 @@ sources:
       '2026-11-26': 4
       '2026-11-27': 1
       '2026-11-30': 1
-    items_seen: 37
-    scorable_claims: 34
+      '2026-12-01': 4
+    items_seen: 41
+    scorable_claims: 37
 - id: cursor
   name: Cursor Changelog
   home_url: https://cursor.com/changelog
@@ -665,7 +674,7 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.4
+    alpha: 2.397
     beta: 2.0
     trust_mean: 0.545
     lb10: 0.262
@@ -674,7 +683,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-16': 1
     items_seen: 1
@@ -700,16 +709,16 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 5.79
-    beta: 2.406
+    alpha: 5.761
+    beta: 2.403
     trust_mean: 0.706
-    lb10: 0.497
+    lb10: 0.496
     lb10_basis: decayed
     resolved_tips: 6
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-19': 1
       '2026-10-20': 3
@@ -734,8 +743,9 @@ sources:
       '2026-11-21': 4
       '2026-11-24': 4
       '2026-11-26': 1
-    items_seen: 89
-    scorable_claims: 40
+      '2026-12-01': 8
+    items_seen: 97
+    scorable_claims: 41
 - id: fireship
   name: Fireship
   home_url: https://www.youtube.com/@Fireship
@@ -760,7 +770,7 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.844
+    alpha: 2.838
     beta: 2.0
     trust_mean: 0.587
     lb10: 0.32
@@ -769,7 +779,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-23': 1
       '2026-10-24': 1
@@ -785,7 +795,8 @@ sources:
       '2026-11-24': 1
       '2026-11-26': 1
       '2026-11-28': 1
-    items_seen: 14
+      '2026-12-01': 1
+    items_seen: 15
     scorable_claims: 3
 - id: aiexplained
   name: AI Explained
@@ -820,7 +831,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-11-03': 1
       '2026-11-11': 1
@@ -848,8 +859,8 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 4.11
-    beta: 2.422
+    alpha: 4.094
+    beta: 2.419
     trust_mean: 0.629
     lb10: 0.408
     lb10_basis: undecayed-12mo (low volume)
@@ -857,7 +868,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-18': 1
       '2026-10-25': 1
@@ -885,7 +896,7 @@ sources:
     opt_out: TAKEDOWN.md (GitHub issue or email); honored within 24 h
   notes: null
   trust:
-    alpha: 2.857
+    alpha: 2.851
     beta: 2.0
     trust_mean: 0.588
     lb10: 0.32
@@ -894,7 +905,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-10-20': 1
       '2026-10-27': 1
@@ -938,14 +949,15 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-11-10': 1
       '2026-11-12': 1
       '2026-11-17': 1
       '2026-11-19': 1
       '2026-11-20': 1
-    items_seen: 5
+      '2026-12-01': 1
+    items_seen: 6
     scorable_claims: 1
 - id: google-search
   name: Google Search blog (The Keyword)
@@ -980,12 +992,13 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date:
       '2026-11-17': 2
       '2026-11-21': 1
-    items_seen: 3
-    scorable_claims: 1
+      '2026-12-01': 1
+    items_seen: 4
+    scorable_claims: 2
 - id: google-search-central
   name: Google Search Central (blog + documentation updates)
   home_url: https://developers.google.com/search
@@ -1022,9 +1035,10 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
-    items_seen_by_date: {}
-    items_seen: 0
+    updated: '2026-12-01'
+    items_seen_by_date:
+      '2026-12-01': 2
+    items_seen: 2
     scorable_claims: 0
 - id: bcherny
   name: Boris Cherny
@@ -1058,7 +1072,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date: {}
     items_seen: 0
     scorable_claims: 0
@@ -1094,7 +1108,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date: {}
     items_seen: 0
     scorable_claims: 0
@@ -1130,7 +1144,7 @@ sources:
     tier: T3
     research_criterion: every claim checked against a primary source; tools capped at docs-verified until the sandbox exists; unverified items
       left out or listed as not recommended
-    updated: '2026-11-30'
+    updated: '2026-12-01'
     items_seen_by_date: {}
     items_seen: 0
     scorable_claims: 0
