@@ -913,9 +913,58 @@ test("E-MCP5: results exist, exact ids, removed ids and no subject list are unch
 test("E-MCP5: subject names in the hint are one plain line each, and a batch reports no fallback", async () => {
   const odd = [{ slug: "evil", name: "Evil‮\nName", terms: ["claude"] }];
   const r = await subjTool({ query: "zebra" }, odd);
-  assert.ok(r.text.endsWith('\nSubjects we do cover, most claims first: Evil Name. Example: search_claims {"query":"evil"}'), r.text);
+  // "evil" finds no claim, so the example is the subject's name that does ("claude")
+  assert.ok(r.text.endsWith('\nSubjects we do cover, most claims first: Evil Name. Example: search_claims {"query":"claude"}'), r.text);
   const notes = {};
   const req = new Request("https://contextpill.com/mcp", { method: "POST", body: JSON.stringify([{ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: { query: "zebra" } } }]) });
   const b = JSON.parse(await (await handleMcp(req, { fetchText: subjFeed().fetchText, subjects: SUBJECTS, onMessage: (m) => Object.assign(notes, m) })).text());
   assert.match(b[0].result.content[0].text, /Subjects we do cover/); assert.equal(notes.fallback, undefined); assert.equal(notes.results, undefined);
+});
+
+// Codex review of PR #40: examples that find nothing, dash and cut word edges, markup in labels, the heading's names.
+async function subjToolOn(ledger, args, subjects) {
+  const notes = {};
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: args } }) });
+  const r = JSON.parse(await (await handleMcp(req, { fetchText: feed({}, { "ledger/claims.json": ledger }).fetchText, now: NOON_NOV21, subjects, onMessage: (m) => Object.assign(notes, m) })).text());
+  return { text: r.result.content[0].text, notes };
+}
+const oneClaim = (claim) => ({ claims: [{ id: "x1", date: "2026-11-10", claim, category: "release", source_id: "s", evidence: [] }] });
+
+test("E-MCP5 review: the example call is a spelling that really finds claims, or there is none", async () => {
+  const vs = [{ slug: "vs-code", name: "VS Code", terms: ["vs code", "visual studio code"] }];
+  const r = await subjToolOn(oneClaim("Visual Studio Code ships"), { query: "zebra" }, vs);
+  assert.match(r.text, /Subjects we do cover, most claims first: VS Code\. Example: search_claims \{"query":"visual studio code"\}$/);
+  const again = await subjToolOn(oneClaim("Visual Studio Code ships"), { query: "visual studio code" }, vs);
+  assert.match(again.text, /^1 claim\(s\) match/m);
+  // the slug comes first when it finds claims
+  const q2 = await subjToolOn(oneClaim("Q-Q launches"), { query: "zebra" }, [{ slug: "qq", name: "QQ", terms: ["q q"] }]);
+  assert.match(q2.text, /Example: search_claims \{"query":"qq"\}$/);
+});
+
+test("E-MCP5 review: any dash reads as a space and the whole query is read, so word edges are real", async () => {
+  // non-breaking hyphen U+2011 and en dash
+  for (const q of ["Claude\u2011Code zebra", "Claude\u2013Code zebra"]) {
+    const r = await subjTool({ query: q });
+    assert.match(r.text, /Closest: latest for Claude Code, not a match/, q);
+  }
+  const cur = [{ slug: "cursor", name: "Cursor", terms: ["cursor"] }];
+  const r = await subjToolOn(oneClaim("Cursor adds agents"), { query: "z".repeat(73) + " cursorial" }, cur);
+  assert.doesNotMatch(r.text, /Closest:/); assert.equal(r.notes.fallback, "covered_subjects");
+});
+
+test("E-MCP5 review: markup in a host label never reaches the reply", async () => {
+  const cur = [{ slug: "cursor", name: "Cursor <!-- hidden -->", terms: ["cursor"] }];
+  for (const q of ["zebra", "cursor zebra"]) {
+    const r = await subjToolOn(oneClaim("Cursor adds agents"), { query: q }, cur);
+    assert.doesNotMatch(r.text, /<!--|-->|</, q);
+    assert.match(r.text, /Cursor hidden/, q);
+  }
+});
+
+test("E-MCP5 review: the Closest heading names only subjects the shown claims are about", async () => {
+  const two = [{ slug: "cursor", name: "Cursor", terms: ["cursor"] }, { slug: "grok", name: "Grok", terms: ["grok"] }];
+  const r = await subjToolOn(oneClaim("Cursor adds agents"), { query: "cursor grok zebra" }, two);
+  assert.match(r.text, /Closest: latest for Cursor, not a match for your words:/);
+  assert.doesNotMatch(r.text, /Grok/);
 });

@@ -408,28 +408,34 @@ function zeroMatchHint(ledger, ws) {
 // - otherwise: up to MAX_COVERED subjects we do have claims for, most claims first, with one example call.
 // A name counts as a whole word only (no letter, digit or accent mark right before it, no letter or accent mark right
 // after it), longest name first so "claude code" is taken before "claude" inside it. Same rule as the site's lookup list.
+// Any dash (plain, typographic or non-breaking) reads as a space, in names, queries and claims alike.
+// The whole query is read (the schema caps it), so a cut never makes a word edge that is not there.
 const SUBJECT_FALLBACK = 3;
 const MAX_COVERED = 8;
-const SUBJECT_QUERY_CHARS = 80; // like the site's lookup, only the start of a query is read for names
+const DASHES = /\p{Pd}/gu;
+// A subject's display name is host data: only letters, numbers, accent marks, spaces and . + # & ' ( ) / - are kept,
+// so no markup (such as an HTML comment a Markdown client would hide) can ride along in a label.
+const subjectName = (s) => oneLine(s.name, 60).replace(/[^\p{L}\p{N}\p{M} .+#&'()\/-]+/gu, "")
+  .replace(/(?<![\p{L}\p{N}])-+|-+(?![\p{L}\p{N}])/gu, "").replace(/ {2,}/g, " ").trim(); // a dash only inside a name
 const subjectSets = new WeakMap();
 function subjectSet(subjects) {
   if (!Array.isArray(subjects)) return null;
   let set = subjectSets.get(subjects);
   if (set) return set;
   const rows = subjects.filter((s) => s && typeof s === "object" && typeof s.slug === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s.slug) &&
-    typeof s.name === "string" && s.name.trim() && Array.isArray(s.terms));
+    subjectName(s) && Array.isArray(s.terms));
   // One pattern for every name, longest first: at each place in the text the longest name that fits is taken.
   const terms = new Map(rows.flatMap((s) => s.terms.filter((t) => typeof t === "string" && t.trim() && t.length <= 60)
-    .map((t) => [fold(t).replaceAll("-", " "), s.slug])).reverse()); // the first row that lists a name keeps it
+    .map((t) => [fold(t).replace(DASHES, " "), s.slug])).reverse()); // the first row that lists a name keeps it
   const alts = [...terms.keys()].sort((x, y) => y.length - x.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   set = rows.length && terms.size ? { rows, terms, re: new RegExp(`(?<![\\p{L}\\p{N}\\p{M}])(?:${alts.join("|")})(?![\\p{L}\\p{M}])`, "gu"), byClaim: new WeakMap() } : null;
   if (set) subjectSets.set(subjects, set);
   return set;
 }
-// The slugs a text names, as a Set. Hyphens read as spaces, so "claude-code" names Claude Code, as it does in a search.
+// The slugs a text names, as a Set. Dashes read as spaces, so "claude-code" names Claude Code, as it does in a search.
 function subjectsIn(set, text) {
   const hit = new Set();
-  for (const m of text.replaceAll("-", " ").matchAll(set.re)) hit.add(set.terms.get(m[0]));
+  for (const m of text.replace(DASHES, " ").matchAll(set.re)) hit.add(set.terms.get(m[0]));
   return hit;
 }
 const claimSubjects = (set, c) => {
@@ -441,13 +447,14 @@ const claimSubjects = (set, c) => {
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
 function subjectHint(set, ledger, query) {
   if (!set) return null;
-  const asked = subjectsIn(set, fold(oneLine(query, SUBJECT_QUERY_CHARS)));
+  const asked = subjectsIn(set, fold(query));
   if (asked.size) {
     const named = set.rows.filter((s) => asked.has(s.slug));
     const latest = ledger.claims.filter((c) => named.some((s) => claimSubjects(set, c).has(s.slug)))
       .sort((a, b) => str(b.date).localeCompare(str(a.date))).slice(0, SUBJECT_FALLBACK);
     if (latest.length) {
-      const who = named.map((s) => oneLine(s.name, 60)).join(" or ");
+      // Name only the subjects the claims shown are about, so "cursor grok" with only Cursor claims says Cursor.
+      const who = named.filter((s) => latest.some((c) => claimSubjects(set, c).has(s.slug))).map(subjectName).join(" or ");
       return { fallback: "latest_for_subject",
         text: `\n\nClosest: latest for ${who}, not a match for your words:\n\n` +
           latest.map((c, i) => fmtClaim(c, i + 1)).join("\n\n") };
@@ -458,9 +465,17 @@ function subjectHint(set, ledger, query) {
   const top = set.rows.map((s, i) => ({ s, i, n: counts.get(s.slug) || 0 })).filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n || a.i - b.i).slice(0, MAX_COVERED);
   if (!top.length) return null;
+  // The example is a spelling that really finds claims with the normal search: the slug, else one of the subject's
+  // names, trying the subjects in the order shown. Without one there is no example rather than one that returns 0.
+  let example = null;
+  for (const x of top) {
+    example = [x.s.slug, ...x.s.terms].find((q) => typeof q === "string" && q.length <= 60 &&
+      ledger.claims.some((c) => matches(claimText(c), words(q))));
+    if (example) break;
+  }
   return { fallback: "covered_subjects",
-    text: `\nSubjects we do cover, most claims first: ${top.map((x) => oneLine(x.s.name, 60)).join(", ")}. ` +
-      `Example: search_claims ${JSON.stringify({ query: top[0].s.slug })}` };
+    text: `\nSubjects we do cover, most claims first: ${top.map((x) => subjectName(x.s)).join(", ")}.` +
+      (example ? ` Example: search_claims ${JSON.stringify({ query: example })}` : "") };
 }
 
 // One ledger claim as a numbered search_claims result.
