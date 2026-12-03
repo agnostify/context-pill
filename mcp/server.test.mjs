@@ -1025,4 +1025,8 @@ test("E-MCP5 re-check 5: a long tag is stripped whole before the display cut", a
   led.claims[0].verification = { method: 'read <span title="' + "x".repeat(4000) + '"></span> the docs' };
   const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
   assert.match(fb.text, /how it was checked: read the docs\n/);
+  // a field over the 100,000 cap is left out whole, never cut inside a tag
+  led.claims[0].verification = { method: 'read <span title="' + "x".repeat(100000) + '"></span> the docs' };
+  const big = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(big.text, /how it was checked: not recorded\n/); assert.doesNotMatch(big.text, /<span/);
 });

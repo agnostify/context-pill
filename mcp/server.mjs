@@ -452,9 +452,13 @@ const claimSubjects = (set, c) => {
 // while the agent still gets them, then is cut to its usual length (markup goes first, so a long tag is never cut open). An unclosed comment ends with its own field. Links
 // and anything not displayed are untouched; ordinary results keep using plain oneLine.
 const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
-// Markup is stripped from the whole field before the display cut, so a long tag is never cut open. The 100,000 cap only
-// bounds the work on a broken feed row; real fields are a few hundred characters.
-const plainLine = (v, n = 600) => oneLine(oneLine(v, 100000).replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, ""), n);
+// Markup is stripped from the whole field before the display cut, so a long tag is never cut open. A field over
+// 100,000 characters (only a broken feed row) is left out whole rather than cut, which could leave half a tag.
+const PLAIN_MAX = 100000;
+const plainLine = (v, n = 600) => {
+  const t = oneLine(v, PLAIN_MAX + 1);
+  return t.length > PLAIN_MAX ? "" : oneLine(t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, ""), n);
+};
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
 function subjectHint(set, ledger, query) {
