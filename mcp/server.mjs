@@ -447,11 +447,13 @@ const claimSubjects = (set, c) => {
 
 // Claims the caller did not search for are shown as plain text: HTML comments and tags, which a Markdown client can
 // hide from the reader while the agent still gets them, are dropped. Ordinary results are left exactly as they were.
-// Every result field is one line, so this works a line at a time: an unclosed comment ends at its own line, never
-// swallowing later fields or claims. Quoted attribute values may hold ">".
+// Each text field of a fallback claim is cleaned on its own, before formatting, so an unclosed comment ends with its
+// field and never hides a later field or claim. Quoted attribute values may hold ">".
 const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
-const plainText = (t) => t.split("\n").map((l) => l.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "")
-  .replace(/(\S) {2,}/g, "$1 ").replace(/ +$/, "")).join("\n"); // squeeze the gaps left behind, not the indent
+const plainField = (v) => typeof v === "string"
+  ? v.replace(/<!--[\s\S]*?(?:-->|$)/g, "").replace(TAG, "").replace(/(\S) {2,}/g, "$1 ").trim()
+  : Array.isArray(v) ? v.map(plainField)
+  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plainField(x)])) : v;
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
 function subjectHint(set, ledger, query) {
@@ -466,7 +468,7 @@ function subjectHint(set, ledger, query) {
       const who = named.filter((s) => latest.some((c) => claimSubjects(set, c).has(s.slug))).map(subjectName).join(" or ");
       return { fallback: "latest_for_subject",
         text: `\n\nClosest: latest for ${who}, not a match for your words:\n\n` +
-          plainText(latest.map((c, i) => fmtClaim(c, i + 1)).join("\n\n")) };
+          latest.map((c, i) => fmtClaim(plainField(c), i + 1)).join("\n\n") };
     }
   }
   const counts = new Map();

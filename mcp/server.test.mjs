@@ -995,3 +995,9 @@ test("E-MCP5 re-check 2: an open comment ends at its line, quoted > stays inside
   const dashed = [{ slug: "claude-code", name: "Claude Code", terms: ["claude - code"] }];
   assert.match((await subjToolOn(led, { query: "Claude - Code zebra" }, dashed)).text, /Closest: latest for Claude Code/);
 });
+
+test("E-MCP5 re-check 3: an open comment in one field never hides the next field on the same line", async () => {
+  const led = { claims: [{ id: "x1", date: "2026-11-10", claim: "Claude Code ships", category: "release", source_id: "vendor", recheck_on: "<!-- open", evidence: [] }] };
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(fb.text, /source: vendor/); assert.doesNotMatch(fb.text, /<!--/);
+});
