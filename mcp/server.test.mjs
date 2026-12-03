@@ -1029,4 +1029,8 @@ test("E-MCP5 re-check 5: a long tag is stripped whole before the display cut", a
   led.claims[0].verification = { method: 'read <span title="' + "x".repeat(100000) + '"></span> the docs' };
   const big = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
   assert.match(big.text, /how it was checked: not recorded\n/); assert.doesNotMatch(big.text, /<span/);
+  // removing a tag cannot rebuild a comment or tag
+  led.claims[0].verification = { method: "read <<b></b>!-- draft --> the docs and <<i></i>img src=x>" };
+  const rebuilt = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.doesNotMatch(rebuilt.text, /<!--|<img/); assert.match(rebuilt.text, /how it was checked: read ‹!-- draft --> the docs and ‹img src=x>\n/);
 });

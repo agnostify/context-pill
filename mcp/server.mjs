@@ -457,7 +457,9 @@ const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
 const PLAIN_MAX = 100000;
 const plainLine = (v, n = 600) => {
   const t = oneLine(v, PLAIN_MAX + 1);
-  return t.length > PLAIN_MAX ? "" : oneLine(t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, ""), n);
+  // A "<" left after stripping that could still open markup (one rebuilt by removing a tag, such as "<<b></b>!--")
+  // becomes "‹", so no comment or tag can reopen. A plain "<1s" stays as written.
+  return t.length > PLAIN_MAX ? "" : oneLine(t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹"), n);
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
