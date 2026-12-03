@@ -459,7 +459,10 @@ const plainLine = (v, n = 600) => {
   const t = oneLine(v, PLAIN_MAX + 1);
   // A "<" left after stripping that could still open markup (one rebuilt by removing a tag, such as "<<b></b>!--")
   // becomes "‹", so no comment or tag can reopen. A plain "<1s" stays as written.
-  return t.length > PLAIN_MAX ? "" : oneLine(t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹"), n);
+  // Markdown links and images keep only their visible text, so a renderer cannot hide a link target or title from
+  // the reader that the agent still receives; a bare reference-style definition is dropped the same way.
+  return t.length > PLAIN_MAX ? "" : oneLine(t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹")
+    .replace(/!?\[([^\[\]]*)\]\([^()]*(?:\([^()]*\)[^()]*)*\)/g, "$1").replace(/\[([^\[\]]*)\]:\s*\S+(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/g, "$1"), n);
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).

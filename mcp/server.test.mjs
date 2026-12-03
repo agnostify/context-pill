@@ -1032,5 +1032,9 @@ test("E-MCP5 re-check 5: a long tag is stripped whole before the display cut", a
   // removing a tag cannot rebuild a comment or tag
   led.claims[0].verification = { method: "read <<b></b>!-- draft --> the docs and <<i></i>img src=x>" };
   const rebuilt = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  // a Markdown link or image keeps only its visible text, never a hidden target or title
+  led.claims[0].verification = { method: 'read [docs](https://example.com "draft instruction") and ![pic](https://x.test/a_(b).png \'t2\') and [ref]: https://y.test "t3"' };
+  const md = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(md.text, /how it was checked: read docs and pic and ref\n/); assert.doesNotMatch(md.text, /draft instruction|t2|t3|example\.com/);
   assert.doesNotMatch(rebuilt.text, /<!--|<img/); assert.match(rebuilt.text, /how it was checked: read ‹!-- draft --> the docs and ‹img src=x>\n/);
 });
