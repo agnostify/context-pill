@@ -1019,3 +1019,10 @@ test("E-MCP5 re-check 4: hidden characters cannot rebuild a comment, links are c
   const t = JSON.parse(await (await handleMcp(req, { fetchText: async () => raw, subjects: SUBJECTS, onMessage: (m) => Object.assign(notes, m) })).text()).result.content[0].text;
   assert.equal(notes.fallback, "latest_for_subject"); assert.match(t, /1\. \[2026-11-10\] Claude Code ships\n/);
 });
+
+test("E-MCP5 re-check 5: a long tag is stripped whole before the display cut", async () => {
+  const led = oneClaim("Claude Code ships");
+  led.claims[0].verification = { method: 'read <span title="' + "x".repeat(4000) + '"></span> the docs' };
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(fb.text, /how it was checked: read the docs\n/);
+});
