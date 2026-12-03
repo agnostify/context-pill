@@ -1001,3 +1001,21 @@ test("E-MCP5 re-check 3: an open comment in one field never hides the next field
   const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
   assert.match(fb.text, /source: vendor/); assert.doesNotMatch(fb.text, /<!--/);
 });
+
+test("E-MCP5 re-check 4: hidden characters cannot rebuild a comment, links are checked as stored, odd unused fields are ignored", async () => {
+  const led = { claims: [{ id: "x1", date: "2026-11-10", claim: "Claude Code ships", category: "release", source_id: "s",
+    verification: { method: "read <\u200b!-- annotation --> the docs" },
+    evidence: [{ url: " https://example.com/ref " }, { url: "https://example.com/ok" }] }] };
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.equal(fb.notes.fallback, "latest_for_subject", fb.text);
+  assert.match(fb.text, /how it was checked: read the docs\n/);
+  assert.doesNotMatch(fb.text, /<!--/);
+  assert.match(fb.text, /evidence: \(non-https link omitted\); https:\/\/example\.com\/ok\n/);
+  // an unused field nested 10,000 deep (written as raw JSON, too deep for JSON.stringify) never breaks the fallback
+  const raw = '{"claims":[{"id":"x1","date":"2026-11-10","claim":"Claude Code ships","category":"release","source_id":"s","evidence":[],"extra":' +
+    "[".repeat(10000) + "]".repeat(10000) + "}]}";
+  const notes = {};
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: { query: "claude code zebra" } } }) });
+  const t = JSON.parse(await (await handleMcp(req, { fetchText: async () => raw, subjects: SUBJECTS, onMessage: (m) => Object.assign(notes, m) })).text()).result.content[0].text;
+  assert.equal(notes.fallback, "latest_for_subject"); assert.match(t, /1\. \[2026-11-10\] Claude Code ships\n/);
+});

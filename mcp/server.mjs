@@ -194,8 +194,8 @@ function checkArgs(tool, args) {
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Co}\u{E0100}-\u{E01EF}]/gu;
 const oneLine = (s, n = 600) => str(s).replace(/\s+/g, " ").replace(HIDDEN, "").replace(/ {2,}/g, " ").trim().slice(0, n);
 
-function takeQuote(d) {
-  return `   quote: "${oneLine(d.excerpt, 300)}" (${oneLine(d.speaker, 120)}, ${oneLine(d.said_on, 20)}) · ${httpsOnly(d.excerpt_url)}`;
+function takeQuote(d, line = oneLine) {
+  return `   quote: "${line(d.excerpt, 300)}" (${line(d.speaker, 120)}, ${line(d.said_on, 20)}) · ${httpsOnly(d.excerpt_url)}`;
 }
 
 function fmtItem(d, i) {
@@ -447,13 +447,12 @@ const claimSubjects = (set, c) => {
 
 // Claims the caller did not search for are shown as plain text: HTML comments and tags, which a Markdown client can
 // hide from the reader while the agent still gets them, are dropped. Ordinary results are left exactly as they were.
-// Each text field of a fallback claim is cleaned on its own, before formatting, so an unclosed comment ends with its
-// field and never hides a later field or claim. Quoted attribute values may hold ">".
+// Claims the caller did not search for are shown as plain text: each displayed text field goes through oneLine (which
+// drops invisible characters first), then loses HTML comments and tags, which a Markdown client can hide from the reader
+// while the agent still gets them, then is cut to its usual length. An unclosed comment ends with its own field. Links
+// and anything not displayed are untouched; ordinary results keep using plain oneLine.
 const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
-const plainField = (v) => typeof v === "string"
-  ? v.replace(/<!--[\s\S]*?(?:-->|$)/g, "").replace(TAG, "").replace(/(\S) {2,}/g, "$1 ").trim()
-  : Array.isArray(v) ? v.map(plainField)
-  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plainField(x)])) : v;
+const plainLine = (v, n = 600) => oneLine(oneLine(v, 4000).replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, ""), n);
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
 function subjectHint(set, ledger, query) {
@@ -468,7 +467,7 @@ function subjectHint(set, ledger, query) {
       const who = named.filter((s) => latest.some((c) => claimSubjects(set, c).has(s.slug))).map(subjectName).join(" or ");
       return { fallback: "latest_for_subject",
         text: `\n\nClosest: latest for ${who}, not a match for your words:\n\n` +
-          latest.map((c, i) => fmtClaim(plainField(c), i + 1)).join("\n\n") };
+          latest.map((c, i) => fmtClaim(c, i + 1, plainLine)).join("\n\n") };
     }
   }
   const counts = new Map();
@@ -491,36 +490,36 @@ function subjectHint(set, ledger, query) {
 }
 
 // One ledger claim as a numbered search_claims result.
-function fmtClaim(c, i) {
+function fmtClaim(c, i, line = oneLine) {
   const lines = [
-    `${i}. [${oneLine(c.date, 20)}] ${oneLine(c.claim)}`,
-    `   status at publication: ${statusLabel(c.status_at_publication) || oneLine(c.status_at_publication, 40) || "unknown"}`,
-    `   how it was checked: ${oneLine(obj(c.verification).method, 400) || "not recorded"}`,
+    `${i}. [${line(c.date, 20)}] ${line(c.claim)}`,
+    `   status at publication: ${statusLabel(c.status_at_publication) || line(c.status_at_publication, 40) || "unknown"}`,
+    `   how it was checked: ${line(obj(c.verification).method, 400) || "not recorded"}`,
   ];
   if (c.category === "take") {
-    lines.push(takeQuote(c));
+    lines.push(takeQuote(c, line));
     if (c.correction) {
-      lines.push(`   CORRECTED on ${oneLine(obj(c.correction).on, 20) || "?"}: ${oneLine(obj(c.correction).reason, 300) || "no reason recorded"}`);
+      lines.push(`   CORRECTED on ${line(obj(c.correction).on, 20) || "?"}: ${line(obj(c.correction).reason, 300) || "no reason recorded"}`);
     }
-    lines.push(`   id: ${oneLine(c.id, 60)}`);
+    lines.push(`   id: ${line(c.id, 60)}`);
     return lines.join("\n");
   }
-  lines.push(`   current state: ${oneLine(shownState(c), 20) || "unknown"}${c.recheck_on ? ` · re-check: ${oneLine(c.recheck_on, 20)}` : ""} · source: ${oneLine(c.source_id, 60)}`);
+  lines.push(`   current state: ${line(shownState(c), 20) || "unknown"}${c.recheck_on ? ` · re-check: ${line(c.recheck_on, 20)}` : ""} · source: ${line(c.source_id, 60)}`);
   if (c.outcome || c.resolved_on) {
     const gloss = outcomeGloss(c.outcome) ? ` (${outcomeGloss(c.outcome)})` : "";
-    lines.push(`   re-check outcome: ${oneLine(c.outcome, 30) || "?"}${gloss}${c.resolved_on ? ` on ${oneLine(c.resolved_on, 20)}` : ""}${c.resolution_note ? ` (${oneLine(c.resolution_note, 200)})` : ""}`);
+    lines.push(`   re-check outcome: ${line(c.outcome, 30) || "?"}${gloss}${c.resolved_on ? ` on ${line(c.resolved_on, 20)}` : ""}${c.resolution_note ? ` (${line(c.resolution_note, 200)})` : ""}`);
   }
   if (c.source_change) {
     const sc = obj(c.source_change);
-    lines.push(`   SOURCE CHANGED on ${oneLine(sc.changed_on, 20) || "?"}: ${oneLine(sc.note, 200) || "no detail recorded"}; accurate when published on ${oneLine(c.date, 20)}, not a wrong claim` +
-      (sc.now_shows ? `. Now: ${oneLine(sc.now_shows, 300)}` : ""));
+    lines.push(`   SOURCE CHANGED on ${line(sc.changed_on, 20) || "?"}: ${line(sc.note, 200) || "no detail recorded"}; accurate when published on ${line(c.date, 20)}, not a wrong claim` +
+      (sc.now_shows ? `. Now: ${line(sc.now_shows, 300)}` : ""));
   } else if (c.correction) {
-    lines.push(`   CORRECTED on ${oneLine(obj(c.correction).on, 20) || "?"}: ${oneLine(obj(c.correction).reason, 300) || "no reason recorded"}`);
+    lines.push(`   CORRECTED on ${line(obj(c.correction).on, 20) || "?"}: ${line(obj(c.correction).reason, 300) || "no reason recorded"}`);
   } else if (shownState(c) === "corrected" && c.outcome === "bad") {
-    lines.push(`   CORRECTED on ${oneLine(c.resolved_on, 20) || "?"}: the re-check found the claim no longer matches its source; no corrected value recorded yet` +
+    lines.push(`   CORRECTED on ${line(c.resolved_on, 20) || "?"}: the re-check found the claim no longer matches its source; no corrected value recorded yet` +
       (c.source_change_flag ? "; the re-check flagged that the source may have changed its own numbers or method since, under review" : ""));
   }
-  lines.push(`   evidence: ${list(c.evidence).slice(0, MAX_EVIDENCE).map((e) => httpsOnly(obj(e).url)).join("; ") || "none"}`, `   id: ${oneLine(c.id, 60)}`);
+  lines.push(`   evidence: ${list(c.evidence).slice(0, MAX_EVIDENCE).map((e) => httpsOnly(obj(e).url)).join("; ") || "none"}`, `   id: ${line(c.id, 60)}`);
   return lines.join("\n");
 }
 
