@@ -426,7 +426,7 @@ function subjectSet(subjects) {
     subjectName(s) && Array.isArray(s.terms));
   // One pattern for every name, longest first: at each place in the text the longest name that fits is taken.
   const terms = new Map(rows.flatMap((s) => s.terms.filter((t) => typeof t === "string" && t.trim() && t.length <= 60)
-    .map((t) => [fold(t).replace(DASHES, " "), s.slug])).reverse()); // the first row that lists a name keeps it
+    .map((t) => [fold(t).replace(DASHES, " ").replace(/\s+/g, " ").trim(), s.slug]).filter(([t]) => t)).reverse()); // the first row that lists a name keeps it
   const alts = [...terms.keys()].sort((x, y) => y.length - x.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   set = rows.length && terms.size ? { rows, terms, re: new RegExp(`(?<![\\p{L}\\p{N}\\p{M}])(?:${alts.join("|")})(?![\\p{L}\\p{M}])`, "gu"), byClaim: new WeakMap() } : null;
   if (set) subjectSets.set(subjects, set);
@@ -447,8 +447,11 @@ const claimSubjects = (set, c) => {
 
 // Claims the caller did not search for are shown as plain text: HTML comments and tags, which a Markdown client can
 // hide from the reader while the agent still gets them, are dropped. Ordinary results are left exactly as they were.
-const plainText = (t) => t.replace(/<!--[\s\S]*?(?:-->|$)/g, "").replace(/<\/?[a-z][^<>]*>/gi, "")
-  .replace(/(\S) {2,}/g, "$1 ").replace(/ +$/gm, ""); // squeeze the gaps left behind, not the indent
+// Every result field is one line, so this works a line at a time: an unclosed comment ends at its own line, never
+// swallowing later fields or claims. Quoted attribute values may hold ">".
+const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+const plainText = (t) => t.split("\n").map((l) => l.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "")
+  .replace(/(\S) {2,}/g, "$1 ").replace(/ +$/, "")).join("\n"); // squeeze the gaps left behind, not the indent
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
 function subjectHint(set, ledger, query) {

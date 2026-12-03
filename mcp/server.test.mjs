@@ -984,3 +984,14 @@ test("E-MCP5 re-check: an id-shaped slug is never the example, runs of spaces st
   assert.match(hit.text, /Claude Code ships <!-- hidden --> a <b>bold<\/b> panel, <1s faster/);
   assert.equal(hit.text, (await subjToolOn(led, { query: "claude code" }, null)).text);
 });
+
+test("E-MCP5 re-check 2: an open comment ends at its line, quoted > stays inside a tag, aliases are normalized too", async () => {
+  const led = { claims: [
+    { id: "x2", date: "2026-11-11", claim: "Claude Code ships <!-- open", category: "release", source_id: "s", evidence: [] },
+    { id: "x1", date: "2026-11-10", claim: 'Claude Code is <span title="a > b">now</span> faster', category: "release", source_id: "s", evidence: [] },
+  ] };
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(fb.text, /1\. \[2026-11-11\] Claude Code ships\n   status at publication: unknown\n[\s\S]*   id: x2\n\n2\. \[2026-11-10\] Claude Code is now faster\n[\s\S]*   id: x1$/);
+  const dashed = [{ slug: "claude-code", name: "Claude Code", terms: ["claude - code"] }];
+  assert.match((await subjToolOn(led, { query: "Claude - Code zebra" }, dashed)).text, /Closest: latest for Claude Code/);
+});
