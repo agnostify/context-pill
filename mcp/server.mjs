@@ -432,10 +432,11 @@ function subjectSet(subjects) {
   if (set) subjectSets.set(subjects, set);
   return set;
 }
-// The slugs a text names, as a Set. Dashes read as spaces, so "claude-code" names Claude Code, as it does in a search.
+// The slugs a text names, as a Set. Dashes read as spaces, so "claude-code" names Claude Code, as it does in a search,
+// and any run of spaces or line breaks is one space, so "Claude  Code" does too.
 function subjectsIn(set, text) {
   const hit = new Set();
-  for (const m of text.replace(DASHES, " ").matchAll(set.re)) hit.add(set.terms.get(m[0]));
+  for (const m of text.replace(DASHES, " ").replace(/\s+/g, " ").matchAll(set.re)) hit.add(set.terms.get(m[0]));
   return hit;
 }
 const claimSubjects = (set, c) => {
@@ -443,6 +444,11 @@ const claimSubjects = (set, c) => {
   if (!hit) set.byClaim.set(c, (hit = subjectsIn(set, claimText(c).h)));
   return hit;
 };
+
+// Claims the caller did not search for are shown as plain text: HTML comments and tags, which a Markdown client can
+// hide from the reader while the agent still gets them, are dropped. Ordinary results are left exactly as they were.
+const plainText = (t) => t.replace(/<!--[\s\S]*?(?:-->|$)/g, "").replace(/<\/?[a-z][^<>]*>/gi, "")
+  .replace(/(\S) {2,}/g, "$1 ").replace(/ +$/gm, ""); // squeeze the gaps left behind, not the indent
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
 function subjectHint(set, ledger, query) {
@@ -457,7 +463,7 @@ function subjectHint(set, ledger, query) {
       const who = named.filter((s) => latest.some((c) => claimSubjects(set, c).has(s.slug))).map(subjectName).join(" or ");
       return { fallback: "latest_for_subject",
         text: `\n\nClosest: latest for ${who}, not a match for your words:\n\n` +
-          latest.map((c, i) => fmtClaim(c, i + 1)).join("\n\n") };
+          plainText(latest.map((c, i) => fmtClaim(c, i + 1)).join("\n\n")) };
     }
   }
   const counts = new Map();
@@ -470,6 +476,7 @@ function subjectHint(set, ledger, query) {
   let example = null;
   for (const x of top) {
     example = [x.s.slug, ...x.s.terms].find((q) => typeof q === "string" && q.length <= 60 &&
+      !ID_SHAPE.test(fold(q).trim().replace(/^id:\s*/, "")) && // an id-shaped query takes the id path, not the word search
       ledger.claims.some((c) => matches(claimText(c), words(q))));
     if (example) break;
   }

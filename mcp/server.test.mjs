@@ -968,3 +968,19 @@ test("E-MCP5 review: the Closest heading names only subjects the shown claims ar
   assert.match(r.text, /Closest: latest for Cursor, not a match for your words:/);
   assert.doesNotMatch(r.text, /Grok/);
 });
+
+test("E-MCP5 re-check: an id-shaped slug is never the example, runs of spaces still name a subject, fallback claims are plain text", async () => {
+  const idSlug = [{ slug: "2026-11-10-dead", name: "Dead", terms: ["2026-11-10-dead", "deadline"] }];
+  const r = await subjToolOn({ claims: [{ id: "x1", date: "2026-11-10", claim: "Deadline 2026-11-10-dead ships", category: "release", source_id: "s", evidence: [] }],
+    removed: [{ id: "2026-11-10-dead", date: "2026-11-10", reason: "x" }] }, { query: "zebra" }, idSlug);
+  assert.match(r.text, /Example: search_claims \{"query":"deadline"\}$/);
+  for (const q of ["Claude  Code zebra", "Claude\n\tCode zebra"]) assert.match((await subjTool({ query: q })).text, /Closest: latest for Claude Code, not a match/, q);
+  const led = oneClaim("Claude Code ships <!-- hidden --> a <b>bold</b> panel, <1s faster");
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(fb.text, /1\. \[2026-11-10\] Claude Code ships a bold panel, <1s faster\n/);
+  assert.doesNotMatch(fb.text, /<!--|<b>/);
+  // an ordinary result is byte for byte what it was: the same claim found by a search keeps its text as is
+  const hit = await subjToolOn(led, { query: "claude code" }, SUBJECTS);
+  assert.match(hit.text, /Claude Code ships <!-- hidden --> a <b>bold<\/b> panel, <1s faster/);
+  assert.equal(hit.text, (await subjToolOn(led, { query: "claude code" }, null)).text);
+});
