@@ -1035,6 +1035,12 @@ test("E-MCP5 re-check 5: a long tag is stripped whole before the display cut", a
   // a Markdown link or image keeps only its visible text, never a hidden target or title
   led.claims[0].verification = { method: 'read [docs](https://example.com "draft instruction") and ![pic](https://x.test/a_(b).png \'t2\') and [ref]: https://y.test "t3"' };
   const md = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  led.claims[0].verification = { method: 'read [docs](https://example.com "draft (instruction") now' };
+  const paren = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(paren.text, /how it was checked: read docs now\n/);
+  led.claims[0].verification = { method: 'read [docs](https://x.test/a_(b).png \'t2\') and [ref]: https://y.test "t3"' };
+  const md2 = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(md2.text, /how it was checked: read docs and ref\n/);
   assert.match(md.text, /how it was checked: read docs and pic and ref\n/); assert.doesNotMatch(md.text, /draft instruction|t2|t3|example\.com/);
   assert.doesNotMatch(rebuilt.text, /<!--|<img/); assert.match(rebuilt.text, /how it was checked: read ‹!-- draft --> the docs and ‹img src=x>\n/);
 });
