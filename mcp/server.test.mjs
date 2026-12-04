@@ -1038,6 +1038,9 @@ test("E-MCP5 re-check 5: a long tag is stripped whole before the display cut", a
   led.claims[0].verification = { method: 'read [docs](https://example.com "draft (instruction") now' };
   const paren = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
   assert.match(paren.text, /how it was checked: read docs now\n/);
+  led.claims[0].verification = { method: "read [docs](https://example.com/it's) and [a](https://x/a'b) and [b](https://x/c'd)" };
+  const apos = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(apos.text, /how it was checked: read docs and a and b\n/);
   led.claims[0].verification = { method: 'read [docs](https://x.test/a_(b).png \'t2\') and [ref]: https://y.test "t3"' };
   const md2 = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
   assert.match(md2.text, /how it was checked: read docs and ref\n/);
