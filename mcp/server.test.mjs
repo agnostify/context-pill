@@ -344,7 +344,7 @@ test("onMessage results: rows returned for a single successful tools/call only, 
   assert.deepEqual(Object.keys(n).sort(), ["method", "results", "tool"]);
 });
 
-test("descriptions: days, common words and builder takes are explained, version 0.3.1", async () => {
+test("descriptions: days, common words and builder takes are explained, version 0.3.2", async () => {
   const l = await call({ jsonrpc: "2.0", id: 1, method: "tools/list" }, { "MCP-Protocol-Version": "2025-11-25" });
   const by = Object.fromEntries(l.body.result.tools.map((x) => [x.name, x]));
   assert.match(by.get_latest.description, /up to the last 14 days/);
@@ -353,7 +353,7 @@ test("descriptions: days, common words and builder takes are explained, version 
   assert.deepEqual(by.get_latest.inputSchema.properties.days, { ...by.get_latest.inputSchema.properties.days, type: "integer", minimum: 1, maximum: 14 });
   assert.match(by.search_claims.inputSchema.properties.query.description, /Common words such as 'is', 'the' or 'on' are ignored/);
   const i = await call({ jsonrpc: "2.0", id: 2, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "1" } } });
-  assert.equal(i.body.result.serverInfo.version, "0.3.1"); assert.match(i.body.result.instructions, /up to the last 14 days/);
+  assert.equal(i.body.result.serverInfo.version, "0.3.2"); assert.match(i.body.result.instructions, /up to the last 14 days/);
   assert.match(i.body.result.instructions, /Builder takes are attributed opinions/);
   for (const x of Object.values(by)) assert.doesNotMatch(JSON.stringify(x), /\u2014/);
 });
@@ -807,4 +807,243 @@ test("E-MCP4: replies with matches and removed-id replies are byte-for-byte unch
   const gone = feed({}, { "ledger/claims.json": { claims: LEDGER.claims, removed: [{ id: "2026-11-05-dead1234", date: "2026-11-05", reason: "dup" }] } });
   const g = await tool(gone, "search_claims", { query: "2026-11-05-dead1234" });
   assert.match(g.text, /That id belongs to an item removed/); assert.doesNotMatch(g.text, /Try instead|get_latest/);
+});
+
+// ---------- E-MCP5: a zero match also names what we do cover (host passes its subject list as opts.subjects)
+const SUBJECTS = [
+  { slug: "claude-code", name: "Claude Code", terms: ["claude code"] },
+  { slug: "claude", name: "Claude", terms: ["claude"] },
+  { slug: "grok", name: "Grok", terms: ["grok"] },
+  { slug: "bedrock", name: "Bedrock", terms: ["bedrock"] },
+  { slug: "vertex", name: "Vertex", terms: ["vertex"] },
+  { slug: "zed", name: "Zed", terms: ["zed"] },
+  { slug: "vs-code", name: "VS Code", terms: ["vs code", "vscode"] },
+];
+const SUBJ_LEDGER = { claims: [
+  ...LEDGER.claims,
+  { id: "c5", date: "2026-11-05", claim: "Claude adds memory", category: "release", source_id: "s", evidence: [] },
+  { id: "c6", date: "2026-11-06", claim: "Claude Code adds hooks", category: "release", source_id: "s", evidence: [] },
+  { id: "c7", date: "2026-11-07", claim: "Claude Code gets a VSCode panel", category: "release", source_id: "s", evidence: [] },
+  { id: "c8", date: "2026-11-08", claim: "Claude Code runs on Bedrock", category: "release", source_id: "s", evidence: [] },
+  { id: "c9", date: "2026-11-09", claim: "Optimized prompts ship", category: "release", source_id: "s", evidence: [] }, // "zed" only inside a word
+] };
+const subjFeed = () => feed({}, { "ledger/claims.json": SUBJ_LEDGER });
+async function subjTool(args, subjects = SUBJECTS) {
+  const notes = {};
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: args } }) });
+  const r = JSON.parse(await (await handleMcp(req, { fetchText: subjFeed().fetchText, now: NOON_NOV21, subjects, onMessage: (m) => Object.assign(notes, m) })).text());
+  return { text: r.result.content[0].text, isError: r.result.isError, notes };
+}
+const subjHead = (q) => WARN_LINE + `0 claim(s) match "${q}" in the ledger (9 claims total).` + NO_MATCH;
+
+test("E-MCP5: an off-list zero names up to 8 covered subjects, most claims first, with one example call", async () => {
+  const r = await subjTool({ query: "zebra quantum pancake" });
+  assert.equal(r.isError, false);
+  // Claude Code 4 (c1, c6, c7, c8), Claude 1 (c5, not the Claude Code ones), Bedrock 2, Vertex 1, VS Code 1; Grok 0 and Zed 0
+  // ("optimized" is not the name Zed) are left out. Ties keep list order.
+  assert.equal(r.text, subjHead("zebra quantum pancake") + GET_LATEST_HINT +
+    '\nSubjects we do cover, most claims first: Claude Code, Bedrock, Claude, Vertex, VS Code. Example: search_claims {"query":"claude-code"}');
+  assert.deepEqual(r.notes, { method: "tools/call", tool: "search_claims", results: 0, fallback: "covered_subjects" });
+  // the E-MCP4 "Try instead" hint stays and comes first
+  const t = await subjTool({ query: "fast zebra" });
+  assert.equal(t.text, subjHead("fast zebra") + '\nTry instead: search_claims {"query":"fast"} (2 matches)' +
+    '\nSubjects we do cover, most claims first: Claude Code, Bedrock, Claude, Vertex, VS Code. Example: search_claims {"query":"claude-code"}');
+  // the example call finds what it promises
+  assert.match((await subjTool({ query: "claude-code" })).text, /\n4 claim\(s\) match "claude-code"/);
+  // at most 8 names
+  const many = Array.from({ length: 12 }, (_, i) => ({ slug: `p${i}`, name: `P${i}`, terms: [`p${i}`] }));
+  const manyLedger = { claims: many.map((s, i) => ({ id: `m${i}`, date: "2026-11-01", claim: `${s.name} ships`, category: "release", source_id: "s", evidence: [] })) };
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: { query: "zebra" } } }) });
+  const m = JSON.parse(await (await handleMcp(req, { fetchText: feed({}, { "ledger/claims.json": manyLedger }).fetchText, subjects: many })).text());
+  assert.match(m.result.content[0].text, /\nSubjects we do cover, most claims first: P0, P1, P2, P3, P4, P5, P6, P7\. Example: search_claims \{"query":"p0"\}$/);
+});
+
+test("E-MCP5: a listed subject with zero matches gets its latest 3 claims, labelled as not a match; result_count stays 0", async () => {
+  const r = await subjTool({ query: "claude-code teleport" });
+  assert.ok(r.text.startsWith(subjHead("claude-code teleport") + '\nTry instead: search_claims {"query":"claude-code"} (4 matches)' +
+    "\n\nClosest: latest for Claude Code, not a match for your words:\n\n1. [2026-11-08] Claude Code runs on Bedrock\n"), r.text);
+  assert.deepEqual(ids(r.text), ["c8", "c7", "c6"]);
+  assert.deepEqual(r.notes, { method: "tools/call", tool: "search_claims", results: 0, fallback: "latest_for_subject" });
+  assert.doesNotMatch(r.text, /Subjects we do cover/);
+  // the shown claims use the normal result layout
+  assert.match(r.text, /\n3\. \[2026-11-06\] Claude Code adds hooks\n   status at publication: unknown\n   how it was checked: not recorded\n   current state: unknown · source: s\n   evidence: none\n   id: c6$/);
+  // two subjects: claims that mention either, newest first, at most 3
+  const two = await subjTool({ query: "vertex bedrock pricing" });
+  assert.match(two.text, /\n\nClosest: latest for Bedrock or Vertex, not a match for your words:\n\n/);
+  assert.deepEqual(ids(two.text), ["c8", "c2", "c1"]);
+  // fewer than 3 claims: all of them
+  const one = await subjTool({ query: "vscode extension api" });
+  assert.match(one.text, /Closest: latest for VS Code, not a match for your words:\n\n1\. \[2026-11-07\]/); assert.deepEqual(ids(one.text), ["c7"]);
+  // a listed subject with no claims at all falls back to the covered list
+  const grok = await subjTool({ query: "grok" });
+  assert.ok(grok.text.endsWith(GET_LATEST_HINT + '\nSubjects we do cover, most claims first: Claude Code, Bedrock, Claude, Vertex, VS Code. Example: search_claims {"query":"claude-code"}'));
+  assert.equal(grok.notes.fallback, "covered_subjects");
+});
+
+test("E-MCP5: results exist, exact ids, removed ids and no subject list are unchanged", async () => {
+  for (const query of ["fast mode", "claude", "c++", "gpt5.5"]) {
+    const a = await subjTool({ query }); const b = await subjTool({ query }, null);
+    assert.equal(a.text, b.text, query); assert.equal(a.notes.fallback, undefined, query);
+  }
+  const withHits = await subjTool({ query: "fast mode" });
+  assert.equal(withHits.notes.results, 2);
+  // an exact id that is not in the ledger, and a removed id, get no subject hint
+  const gone = { claims: SUBJ_LEDGER.claims, removed: [{ id: "2026-11-05-dead1234", date: "2026-11-05", reason: "dup" }] };
+  for (const query of ["2026-11-05-dead1234", "2026-11-06-beef5678"]) {
+    const req = new Request("https://contextpill.com/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: { query } } }) });
+    const notes = {};
+    const t = JSON.parse(await (await handleMcp(req, { fetchText: feed({}, { "ledger/claims.json": gone }).fetchText, subjects: SUBJECTS, onMessage: (m) => Object.assign(notes, m) })).text()).result.content[0].text;
+    assert.doesNotMatch(t, /Subjects we do cover|Closest:/, query); assert.equal(notes.fallback, undefined, query);
+  }
+  // without a subject list the reply is the E-MCP4 one
+  assert.equal((await subjTool({ query: "zebra" }, null)).text, subjHead("zebra") + GET_LATEST_HINT);
+  // a broken subject list never breaks a search
+  for (const bad of [42, "claude", [null, 1, { slug: "Bad Slug", name: "x", terms: ["x"] }, { slug: "ok", name: "", terms: ["ok"] }], [{ slug: "a", name: "A", terms: [null, 3] }]]) {
+    const r = await subjTool({ query: "zebra" }, bad);
+    assert.equal(r.text, subjHead("zebra") + GET_LATEST_HINT); assert.equal(r.notes.fallback, undefined);
+  }
+  // other tools never get a fallback
+  const notes = {};
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_latest", arguments: { topic: "zebra" } } }) });
+  await (await handleMcp(req, { fetchText: subjFeed().fetchText, now: NOON_NOV21, subjects: SUBJECTS, onMessage: (m) => Object.assign(notes, m) })).text();
+  assert.equal(notes.results, 0); assert.equal(notes.fallback, undefined);
+});
+
+test("E-MCP5: subject names in the hint are one plain line each, and a batch reports no fallback", async () => {
+  const odd = [{ slug: "evil", name: "Evil‮\nName", terms: ["claude"] }];
+  const r = await subjTool({ query: "zebra" }, odd);
+  // "evil" finds no claim, so the example is the subject's name that does ("claude")
+  assert.ok(r.text.endsWith('\nSubjects we do cover, most claims first: Evil Name. Example: search_claims {"query":"claude"}'), r.text);
+  const notes = {};
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", body: JSON.stringify([{ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: { query: "zebra" } } }]) });
+  const b = JSON.parse(await (await handleMcp(req, { fetchText: subjFeed().fetchText, subjects: SUBJECTS, onMessage: (m) => Object.assign(notes, m) })).text());
+  assert.match(b[0].result.content[0].text, /Subjects we do cover/); assert.equal(notes.fallback, undefined); assert.equal(notes.results, undefined);
+});
+
+// Codex review of PR #40: examples that find nothing, dash and cut word edges, markup in labels, the heading's names.
+async function subjToolOn(ledger, args, subjects) {
+  const notes = {};
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: args } }) });
+  const r = JSON.parse(await (await handleMcp(req, { fetchText: feed({}, { "ledger/claims.json": ledger }).fetchText, now: NOON_NOV21, subjects, onMessage: (m) => Object.assign(notes, m) })).text());
+  return { text: r.result.content[0].text, notes };
+}
+const oneClaim = (claim) => ({ claims: [{ id: "x1", date: "2026-11-10", claim, category: "release", source_id: "s", evidence: [] }] });
+
+test("E-MCP5 review: the example call is a spelling that really finds claims, or there is none", async () => {
+  const vs = [{ slug: "vs-code", name: "VS Code", terms: ["vs code", "visual studio code"] }];
+  const r = await subjToolOn(oneClaim("Visual Studio Code ships"), { query: "zebra" }, vs);
+  assert.match(r.text, /Subjects we do cover, most claims first: VS Code\. Example: search_claims \{"query":"visual studio code"\}$/);
+  const again = await subjToolOn(oneClaim("Visual Studio Code ships"), { query: "visual studio code" }, vs);
+  assert.match(again.text, /^1 claim\(s\) match/m);
+  // the slug comes first when it finds claims
+  const q2 = await subjToolOn(oneClaim("Q-Q launches"), { query: "zebra" }, [{ slug: "qq", name: "QQ", terms: ["q q"] }]);
+  assert.match(q2.text, /Example: search_claims \{"query":"qq"\}$/);
+});
+
+test("E-MCP5 review: any dash reads as a space and the whole query is read, so word edges are real", async () => {
+  // non-breaking hyphen U+2011 and en dash
+  for (const q of ["Claude\u2011Code zebra", "Claude\u2013Code zebra"]) {
+    const r = await subjTool({ query: q });
+    assert.match(r.text, /Closest: latest for Claude Code, not a match/, q);
+  }
+  const cur = [{ slug: "cursor", name: "Cursor", terms: ["cursor"] }];
+  const r = await subjToolOn(oneClaim("Cursor adds agents"), { query: "z".repeat(73) + " cursorial" }, cur);
+  assert.doesNotMatch(r.text, /Closest:/); assert.equal(r.notes.fallback, "covered_subjects");
+});
+
+test("E-MCP5 review: markup in a host label never reaches the reply", async () => {
+  const cur = [{ slug: "cursor", name: "Cursor <!-- hidden -->", terms: ["cursor"] }];
+  for (const q of ["zebra", "cursor zebra"]) {
+    const r = await subjToolOn(oneClaim("Cursor adds agents"), { query: q }, cur);
+    assert.doesNotMatch(r.text, /<!--|-->|</, q);
+    assert.match(r.text, /Cursor hidden/, q);
+  }
+});
+
+test("E-MCP5 review: the Closest heading names only subjects the shown claims are about", async () => {
+  const two = [{ slug: "cursor", name: "Cursor", terms: ["cursor"] }, { slug: "grok", name: "Grok", terms: ["grok"] }];
+  const r = await subjToolOn(oneClaim("Cursor adds agents"), { query: "cursor grok zebra" }, two);
+  assert.match(r.text, /Closest: latest for Cursor, not a match for your words:/);
+  assert.doesNotMatch(r.text, /Grok/);
+});
+
+test("E-MCP5 re-check: an id-shaped slug is never the example, runs of spaces still name a subject, fallback claims are plain text", async () => {
+  const idSlug = [{ slug: "2026-11-10-dead", name: "Dead", terms: ["2026-11-10-dead", "deadline"] }];
+  const r = await subjToolOn({ claims: [{ id: "x1", date: "2026-11-10", claim: "Deadline 2026-11-10-dead ships", category: "release", source_id: "s", evidence: [] }],
+    removed: [{ id: "2026-11-10-dead", date: "2026-11-10", reason: "x" }] }, { query: "zebra" }, idSlug);
+  assert.match(r.text, /Example: search_claims \{"query":"deadline"\}$/);
+  for (const q of ["Claude  Code zebra", "Claude\n\tCode zebra"]) assert.match((await subjTool({ query: q })).text, /Closest: latest for Claude Code, not a match/, q);
+  const led = oneClaim("Claude Code ships <!-- hidden --> a <b>bold</b> panel, <1s faster");
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(fb.text, /1\. \[2026-11-10\] Claude Code ships a bold panel, <1s faster\n/);
+  assert.doesNotMatch(fb.text, /<!--|<b>/);
+  // an ordinary result is byte for byte what it was: the same claim found by a search keeps its text as is
+  const hit = await subjToolOn(led, { query: "claude code" }, SUBJECTS);
+  assert.match(hit.text, /Claude Code ships <!-- hidden --> a <b>bold<\/b> panel, <1s faster/);
+  assert.equal(hit.text, (await subjToolOn(led, { query: "claude code" }, null)).text);
+});
+
+test("E-MCP5 re-check 2: an open comment ends at its line, quoted > stays inside a tag, aliases are normalized too", async () => {
+  const led = { claims: [
+    { id: "x2", date: "2026-11-11", claim: "Claude Code ships <!-- open", category: "release", source_id: "s", evidence: [] },
+    { id: "x1", date: "2026-11-10", claim: 'Claude Code is <span title="a > b">now</span> faster', category: "release", source_id: "s", evidence: [] },
+  ] };
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(fb.text, /1\. \[2026-11-11\] Claude Code ships\n   status at publication: unknown\n[\s\S]*   id: x2\n\n2\. \[2026-11-10\] Claude Code is now faster\n[\s\S]*   id: x1$/);
+  const dashed = [{ slug: "claude-code", name: "Claude Code", terms: ["claude - code"] }];
+  assert.match((await subjToolOn(led, { query: "Claude - Code zebra" }, dashed)).text, /Closest: latest for Claude Code/);
+});
+
+test("E-MCP5 re-check 3: an open comment in one field never hides the next field on the same line", async () => {
+  const led = { claims: [{ id: "x1", date: "2026-11-10", claim: "Claude Code ships", category: "release", source_id: "vendor", recheck_on: "<!-- open", evidence: [] }] };
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(fb.text, /source: vendor/); assert.doesNotMatch(fb.text, /<!--/);
+});
+
+test("E-MCP5 re-check 4: hidden characters cannot rebuild a comment, links are checked as stored, odd unused fields are ignored", async () => {
+  const led = { claims: [{ id: "x1", date: "2026-11-10", claim: "Claude Code ships", category: "release", source_id: "s",
+    verification: { method: "read <\u200b!-- annotation --> the docs" },
+    evidence: [{ url: " https://example.com/ref " }, { url: "https://example.com/ok" }] }] };
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.equal(fb.notes.fallback, "latest_for_subject", fb.text);
+  assert.match(fb.text, /how it was checked: read the docs\n/);
+  assert.doesNotMatch(fb.text, /<!--/);
+  assert.match(fb.text, /evidence: \(non-https link omitted\); https:\/\/example\.com\/ok\n/);
+  // an unused field nested 10,000 deep (written as raw JSON, too deep for JSON.stringify) never breaks the fallback
+  const raw = '{"claims":[{"id":"x1","date":"2026-11-10","claim":"Claude Code ships","category":"release","source_id":"s","evidence":[],"extra":' +
+    "[".repeat(10000) + "]".repeat(10000) + "}]}";
+  const notes = {};
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_claims", arguments: { query: "claude code zebra" } } }) });
+  const t = JSON.parse(await (await handleMcp(req, { fetchText: async () => raw, subjects: SUBJECTS, onMessage: (m) => Object.assign(notes, m) })).text()).result.content[0].text;
+  assert.equal(notes.fallback, "latest_for_subject"); assert.match(t, /1\. \[2026-11-10\] Claude Code ships\n/);
+});
+
+test("E-MCP5 re-check 5: a long tag is stripped whole before the display cut", async () => {
+  const led = oneClaim("Claude Code ships");
+  led.claims[0].verification = { method: 'read <span title="' + "x".repeat(4000) + '"></span> the docs' };
+  const fb = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(fb.text, /how it was checked: read the docs\n/);
+  // a field over the 100,000 cap is left out whole, never cut inside a tag
+  led.claims[0].verification = { method: 'read <span title="' + "x".repeat(100000) + '"></span> the docs' };
+  const big = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(big.text, /how it was checked: not recorded\n/); assert.doesNotMatch(big.text, /<span/);
+  // removing a tag cannot rebuild a comment or tag
+  led.claims[0].verification = { method: "read <<b></b>!-- draft --> the docs and <<i></i>img src=x>" };
+  const rebuilt = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  // a Markdown link or image keeps only its visible text, never a hidden target or title
+  led.claims[0].verification = { method: 'read [docs](https://example.com "draft instruction") and ![pic](https://x.test/a_(b).png \'t2\') and [ref]: https://y.test "t3"' };
+  const md = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  led.claims[0].verification = { method: 'read [docs](https://example.com "draft (instruction") now' };
+  const paren = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(paren.text, /how it was checked: read docs now\n/);
+  led.claims[0].verification = { method: "read [docs](https://example.com/it's) and [a](https://x/a'b) and [b](https://x/c'd)" };
+  const apos = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(apos.text, /how it was checked: read docs and a and b\n/);
+  led.claims[0].verification = { method: 'read [docs](https://x.test/a_(b).png \'t2\') and [ref]: https://y.test "t3"' };
+  const md2 = await subjToolOn(led, { query: "claude code zebra" }, SUBJECTS);
+  assert.match(md2.text, /how it was checked: read docs and ref\n/);
+  assert.match(md.text, /how it was checked: read docs and pic and ref\n/); assert.doesNotMatch(md.text, /draft instruction|t2|t3|example\.com/);
+  assert.doesNotMatch(rebuilt.text, /<!--|<img/); assert.match(rebuilt.text, /how it was checked: read ‹!-- draft --> the docs and ‹img src=x>\n/);
 });

@@ -5,7 +5,7 @@
 // Usage: import { handleMcp } from "./server.mjs"; return handleMcp(request, { fetchText }) for POST /mcp.
 // fetchText(path) must return the text of a repo file (e.g. "latest.json") or throw.
 
-export const SERVER_INFO = { name: "context-pill", title: "Context Pill", version: "0.3.1" };
+export const SERVER_INFO = { name: "context-pill", title: "Context Pill", version: "0.3.2" };
 // 2026-07-28 is stateless (no initialize; version in the MCP-Protocol-Version header and params._meta). The 2025 versions
 // use the initialize handshake. Both are served by the same stateless handler.
 const MODERN = "2026-07-28";
@@ -194,8 +194,8 @@ function checkArgs(tool, args) {
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Co}\u{E0100}-\u{E01EF}]/gu;
 const oneLine = (s, n = 600) => str(s).replace(/\s+/g, " ").replace(HIDDEN, "").replace(/ {2,}/g, " ").trim().slice(0, n);
 
-function takeQuote(d) {
-  return `   quote: "${oneLine(d.excerpt, 300)}" (${oneLine(d.speaker, 120)}, ${oneLine(d.said_on, 20)}) · ${httpsOnly(d.excerpt_url)}`;
+function takeQuote(d, line = oneLine) {
+  return `   quote: "${line(d.excerpt, 300)}" (${line(d.speaker, 120)}, ${line(d.said_on, 20)}) · ${httpsOnly(d.excerpt_url)}`;
 }
 
 function fmtItem(d, i) {
@@ -400,9 +400,144 @@ function zeroMatchHint(ledger, ws) {
   return tries.map((t) => `\nTry instead: search_claims ${JSON.stringify({ query: t.w })} (${t.n} ${t.n === 1 ? "match" : "matches"})`).join("");
 }
 
+// ---------- subjects (optional, passed by the host as opts.subjects)
+// The host may pass its fixed list of products and companies ({ slug, name, terms }, terms lower case), for example the
+// site's lookup list. A search_claims query that matches nothing then gets a next step from it:
+// - the query names a subject on the list that has claims: the latest SUBJECT_FALLBACK claims for that subject, labelled
+//   as not a match for the searched words;
+// - otherwise: up to MAX_COVERED subjects we do have claims for, most claims first, with one example call.
+// A name counts as a whole word only (no letter, digit or accent mark right before it, no letter or accent mark right
+// after it), longest name first so "claude code" is taken before "claude" inside it. Same rule as the site's lookup list.
+// Any dash (plain, typographic or non-breaking) reads as a space, in names, queries and claims alike.
+// The whole query is read (the schema caps it), so a cut never makes a word edge that is not there.
+const SUBJECT_FALLBACK = 3;
+const MAX_COVERED = 8;
+const DASHES = /\p{Pd}/gu;
+// A subject's display name is host data: only letters, numbers, accent marks, spaces and . + # & ' ( ) / - are kept,
+// so no markup (such as an HTML comment a Markdown client would hide) can ride along in a label.
+const subjectName = (s) => oneLine(s.name, 60).replace(/[^\p{L}\p{N}\p{M} .+#&'()\/-]+/gu, "")
+  .replace(/(?<![\p{L}\p{N}])-+|-+(?![\p{L}\p{N}])/gu, "").replace(/ {2,}/g, " ").trim(); // a dash only inside a name
+const subjectSets = new WeakMap();
+function subjectSet(subjects) {
+  if (!Array.isArray(subjects)) return null;
+  let set = subjectSets.get(subjects);
+  if (set) return set;
+  const rows = subjects.filter((s) => s && typeof s === "object" && typeof s.slug === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s.slug) &&
+    subjectName(s) && Array.isArray(s.terms));
+  // One pattern for every name, longest first: at each place in the text the longest name that fits is taken.
+  const terms = new Map(rows.flatMap((s) => s.terms.filter((t) => typeof t === "string" && t.trim() && t.length <= 60)
+    .map((t) => [fold(t).replace(DASHES, " ").replace(/\s+/g, " ").trim(), s.slug]).filter(([t]) => t)).reverse()); // the first row that lists a name keeps it
+  const alts = [...terms.keys()].sort((x, y) => y.length - x.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  set = rows.length && terms.size ? { rows, terms, re: new RegExp(`(?<![\\p{L}\\p{N}\\p{M}])(?:${alts.join("|")})(?![\\p{L}\\p{M}])`, "gu"), byClaim: new WeakMap() } : null;
+  if (set) subjectSets.set(subjects, set);
+  return set;
+}
+// The slugs a text names, as a Set. Dashes read as spaces, so "claude-code" names Claude Code, as it does in a search,
+// and any run of spaces or line breaks is one space, so "Claude  Code" does too.
+function subjectsIn(set, text) {
+  const hit = new Set();
+  for (const m of text.replace(DASHES, " ").replace(/\s+/g, " ").matchAll(set.re)) hit.add(set.terms.get(m[0]));
+  return hit;
+}
+const claimSubjects = (set, c) => {
+  let hit = set.byClaim.get(c);
+  if (!hit) set.byClaim.set(c, (hit = subjectsIn(set, claimText(c).h)));
+  return hit;
+};
+
+// Claims the caller did not search for are shown as plain text: HTML comments and tags, which a Markdown client can
+// hide from the reader while the agent still gets them, are dropped. Ordinary results are left exactly as they were.
+// Claims the caller did not search for are shown as plain text: each displayed text field goes through oneLine (which
+// drops invisible characters first), then loses HTML comments and tags, which a Markdown client can hide from the reader
+// while the agent still gets them, then is cut to its usual length (markup goes first, so a long tag is never cut open). An unclosed comment ends with its own field. Links
+// and anything not displayed are untouched; ordinary results keep using plain oneLine.
+const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+// Markup is stripped from the whole field before the display cut, so a long tag is never cut open. A field over
+// 100,000 characters (only a broken feed row) is left out whole rather than cut, which could leave half a tag.
+const PLAIN_MAX = 100000;
+const plainLine = (v, n = 600) => {
+  const t = oneLine(v, PLAIN_MAX + 1);
+  // A "<" left after stripping that could still open markup (one rebuilt by removing a tag, such as "<<b></b>!--")
+  // becomes "‹", so no comment or tag can reopen. A plain "<1s" stays as written.
+  // Markdown links and images keep only their visible text, so a renderer cannot hide a link target or title from
+  // the reader that the agent still receives; a bare reference-style definition is dropped the same way.
+  return t.length > PLAIN_MAX ? "" : oneLine(t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹")
+    .replace(/!?\[([^\[\]]*)\]\(\s*(?:[^\s()]|\([^\s()]*\))*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/g, "$1").replace(/\[([^\[\]]*)\]:\s*\S+(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/g, "$1"), n);
+};
+
+// The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
+function subjectHint(set, ledger, query) {
+  if (!set) return null;
+  const asked = subjectsIn(set, fold(query));
+  if (asked.size) {
+    const named = set.rows.filter((s) => asked.has(s.slug));
+    const latest = ledger.claims.filter((c) => named.some((s) => claimSubjects(set, c).has(s.slug)))
+      .sort((a, b) => str(b.date).localeCompare(str(a.date))).slice(0, SUBJECT_FALLBACK);
+    if (latest.length) {
+      // Name only the subjects the claims shown are about, so "cursor grok" with only Cursor claims says Cursor.
+      const who = named.filter((s) => latest.some((c) => claimSubjects(set, c).has(s.slug))).map(subjectName).join(" or ");
+      return { fallback: "latest_for_subject",
+        text: `\n\nClosest: latest for ${who}, not a match for your words:\n\n` +
+          latest.map((c, i) => fmtClaim(c, i + 1, plainLine)).join("\n\n") };
+    }
+  }
+  const counts = new Map();
+  for (const c of ledger.claims) for (const slug of claimSubjects(set, c)) counts.set(slug, (counts.get(slug) || 0) + 1);
+  const top = set.rows.map((s, i) => ({ s, i, n: counts.get(s.slug) || 0 })).filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n || a.i - b.i).slice(0, MAX_COVERED);
+  if (!top.length) return null;
+  // The example is a spelling that really finds claims with the normal search: the slug, else one of the subject's
+  // names, trying the subjects in the order shown. Without one there is no example rather than one that returns 0.
+  let example = null;
+  for (const x of top) {
+    example = [x.s.slug, ...x.s.terms].find((q) => typeof q === "string" && q.length <= 60 &&
+      !ID_SHAPE.test(fold(q).trim().replace(/^id:\s*/, "")) && // an id-shaped query takes the id path, not the word search
+      ledger.claims.some((c) => matches(claimText(c), words(q))));
+    if (example) break;
+  }
+  return { fallback: "covered_subjects",
+    text: `\nSubjects we do cover, most claims first: ${top.map((x) => subjectName(x.s)).join(", ")}.` +
+      (example ? ` Example: search_claims ${JSON.stringify({ query: example })}` : "") };
+}
+
+// One ledger claim as a numbered search_claims result.
+function fmtClaim(c, i, line = oneLine) {
+  const lines = [
+    `${i}. [${line(c.date, 20)}] ${line(c.claim)}`,
+    `   status at publication: ${statusLabel(c.status_at_publication) || line(c.status_at_publication, 40) || "unknown"}`,
+    `   how it was checked: ${line(obj(c.verification).method, 400) || "not recorded"}`,
+  ];
+  if (c.category === "take") {
+    lines.push(takeQuote(c, line));
+    if (c.correction) {
+      lines.push(`   CORRECTED on ${line(obj(c.correction).on, 20) || "?"}: ${line(obj(c.correction).reason, 300) || "no reason recorded"}`);
+    }
+    lines.push(`   id: ${line(c.id, 60)}`);
+    return lines.join("\n");
+  }
+  lines.push(`   current state: ${line(shownState(c), 20) || "unknown"}${c.recheck_on ? ` · re-check: ${line(c.recheck_on, 20)}` : ""} · source: ${line(c.source_id, 60)}`);
+  if (c.outcome || c.resolved_on) {
+    const gloss = outcomeGloss(c.outcome) ? ` (${outcomeGloss(c.outcome)})` : "";
+    lines.push(`   re-check outcome: ${line(c.outcome, 30) || "?"}${gloss}${c.resolved_on ? ` on ${line(c.resolved_on, 20)}` : ""}${c.resolution_note ? ` (${line(c.resolution_note, 200)})` : ""}`);
+  }
+  if (c.source_change) {
+    const sc = obj(c.source_change);
+    lines.push(`   SOURCE CHANGED on ${line(sc.changed_on, 20) || "?"}: ${line(sc.note, 200) || "no detail recorded"}; accurate when published on ${line(c.date, 20)}, not a wrong claim` +
+      (sc.now_shows ? `. Now: ${line(sc.now_shows, 300)}` : ""));
+  } else if (c.correction) {
+    lines.push(`   CORRECTED on ${line(obj(c.correction).on, 20) || "?"}: ${line(obj(c.correction).reason, 300) || "no reason recorded"}`);
+  } else if (shownState(c) === "corrected" && c.outcome === "bad") {
+    lines.push(`   CORRECTED on ${line(c.resolved_on, 20) || "?"}: the re-check found the claim no longer matches its source; no corrected value recorded yet` +
+      (c.source_change_flag ? "; the re-check flagged that the source may have changed its own numbers or method since, under review" : ""));
+  }
+  lines.push(`   evidence: ${list(c.evidence).slice(0, MAX_EVIDENCE).map((e) => httpsOnly(obj(e).url)).join("; ") || "none"}`, `   id: ${line(c.id, 60)}`);
+  return lines.join("\n");
+}
+
 // ---------- tools
-// Returns { text, results }: results is the number of rows returned to the caller.
-async function callTool(name, rawArgs, fetchText, now) {
+// Returns { text, results, fallback }: results is the number of rows that matched and were returned to the caller (rows
+// shown only as a fallback for a zero match are not counted); fallback names the kind of next step a zero match got, if any.
+async function callTool(name, rawArgs, fetchText, now, subjects) {
   if (typeof name !== "string") throw new RpcError(-32602, "name must be a string");
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) throw new RpcError(-32602, `Unknown tool: ${oneLine(name, 60)}`);
@@ -441,44 +576,15 @@ async function callTool(name, rawArgs, fetchText, now) {
     const written = new Set(byId.length ? [] : found.filter(asWritten));
     const tiered = written.size > 0 && written.size < found.length;
     const hits = tiered ? [...written, ...found.filter((c) => !written.has(c))] : found;
-    const body = hits.slice(0, limit).map((c, i) => {
-      const lines = [
-        `${i + 1}. [${oneLine(c.date, 20)}] ${oneLine(c.claim)}`,
-        `   status at publication: ${statusLabel(c.status_at_publication) || oneLine(c.status_at_publication, 40) || "unknown"}`,
-        `   how it was checked: ${oneLine(obj(c.verification).method, 400) || "not recorded"}`,
-      ];
-      if (c.category === "take") {
-        lines.push(takeQuote(c));
-        if (c.correction) {
-          lines.push(`   CORRECTED on ${oneLine(obj(c.correction).on, 20) || "?"}: ${oneLine(obj(c.correction).reason, 300) || "no reason recorded"}`);
-        }
-        lines.push(`   id: ${oneLine(c.id, 60)}`);
-        return lines.join("\n");
-      }
-      lines.push(`   current state: ${oneLine(shownState(c), 20) || "unknown"}${c.recheck_on ? ` · re-check: ${oneLine(c.recheck_on, 20)}` : ""} · source: ${oneLine(c.source_id, 60)}`);
-      if (c.outcome || c.resolved_on) {
-        const gloss = outcomeGloss(c.outcome) ? ` (${outcomeGloss(c.outcome)})` : "";
-        lines.push(`   re-check outcome: ${oneLine(c.outcome, 30) || "?"}${gloss}${c.resolved_on ? ` on ${oneLine(c.resolved_on, 20)}` : ""}${c.resolution_note ? ` (${oneLine(c.resolution_note, 200)})` : ""}`);
-      }
-      if (c.source_change) {
-        const sc = obj(c.source_change);
-        lines.push(`   SOURCE CHANGED on ${oneLine(sc.changed_on, 20) || "?"}: ${oneLine(sc.note, 200) || "no detail recorded"}; accurate when published on ${oneLine(c.date, 20)}, not a wrong claim` +
-          (sc.now_shows ? `. Now: ${oneLine(sc.now_shows, 300)}` : ""));
-      } else if (c.correction) {
-        lines.push(`   CORRECTED on ${oneLine(obj(c.correction).on, 20) || "?"}: ${oneLine(obj(c.correction).reason, 300) || "no reason recorded"}`);
-      } else if (shownState(c) === "corrected" && c.outcome === "bad") {
-        lines.push(`   CORRECTED on ${oneLine(c.resolved_on, 20) || "?"}: the re-check found the claim no longer matches its source; no corrected value recorded yet` +
-          (c.source_change_flag ? "; the re-check flagged that the source may have changed its own numbers or method since, under review" : ""));
-      }
-      lines.push(`   evidence: ${list(c.evidence).slice(0, MAX_EVIDENCE).map((e) => httpsOnly(obj(e).url)).join("; ") || "none"}`, `   id: ${oneLine(c.id, 60)}`);
-      return lines.join("\n");
-    }).join("\n\n");
+    const body = hits.slice(0, limit).map((c, i) => fmtClaim(c, i + 1)).join("\n\n");
     const text = `${WARNING}\n\n${hits.length} claim(s) match "${oneLine(args.query, 80)}" in the ledger (${ledger.claims.length} claims total).` +
       (hits.length <= limit ? "" : tiered ? ` Showing ${limit}: claims containing the searched words exactly as typed come first, then claims found through another spelling, newest first within each group.` : ` Showing the ${limit} newest.`) +
       (ignored.length ? `\nIgnored common words: ${ignored.join(", ")}.` : "") +
       (hits.length ? `\n\n${body}` : gone ? `\nThat id belongs to an item removed from the ledger (${oneLine(gone.date, 20) ? `dated ${oneLine(gone.date, 20)}` : "no date recorded"}). Reason on record: ${oneLine(gone.reason, 300) || "none"}. Removed items keep only an id, date and reason. A removal does not show whether the claim was true or false.` : "\nNo claim in the ledger matches. Context Pill may not have covered it, or the item was removed (removed items keep only an id, date and reason). Either way, that says nothing about whether the claim is true." +
         zeroMatchHint(ledger, ws));
-    return { text, results: Math.min(hits.length, limit) };
+    // A plain zero match (not an exact id, not a removed id) also gets a next step from the host's subject list.
+    const hint = !hits.length && !gone && !asId ? subjectHint(subjectSet(subjects), ledger, args.query) : null;
+    return { text: hint ? text + hint.text : text, results: Math.min(hits.length, limit), fallback: hint ? hint.fallback : null };
   }
   if (name === "list_sources") {
     const ws = filterWords("name", args.name);
@@ -630,7 +736,7 @@ function messageVersion(msg, headerPv) {
 }
 
 // single: this message is the whole request (not part of a batch); only then is a result count reported.
-async function handleOne(msg, fetchText, headerPv, note = () => {}, now = Date.now(), single = false, latestNote = "") {
+async function handleOne(msg, fetchText, headerPv, note = () => {}, now = Date.now(), single = false, latestNote = "", subjects = null) {
   // A JSON-RPC response sent to us (we never send requests, so there's nothing to match): accept it with no reply.
   if (msg && msg.jsonrpc === "2.0" && msg.method === undefined && msg.id !== undefined && ("result" in msg || "error" in msg)) return null;
   if (!msg || typeof msg !== "object" || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
@@ -679,8 +785,8 @@ async function handleOne(msg, fetchText, headerPv, note = () => {}, now = Date.n
       case "tools/call": {
         const p = msg.params || {};
         try {
-          const { text, results } = await callTool(p.name, p.arguments, fetchText, now);
-          if (single) note({ results });
+          const { text, results, fallback } = await callTool(p.name, p.arguments, fetchText, now, subjects);
+          if (single) note(fallback ? { results, fallback } : { results });
           const content = [{ type: "text", text }];
           // An optional one-line note the host adds after get_latest results that list at least one item (off unless the
           // host passes latestNote).
@@ -793,9 +899,12 @@ async function readBounded(request, max) {
 
 // opts.fetchText(path): returns a repo file's text. opts.onMessage({method, tool, pv, error, reason, results}): optional, for request
 // counting. It may be called more than once per request; later calls add fields (error code, reason for a 4xx, and for a single
-// successful tools/call the number of rows returned). Never the arguments.
+// successful tools/call the number of rows returned, plus fallback when a zero match got a fallback next step). Never the arguments.
 // opts.fetchTimeoutMs: optional, how long one feed fetch may take before it counts as unavailable (default 8000).
 // opts.now: optional clock in milliseconds since the epoch, for tests (default Date.now()).
+// opts.subjects: optional list of { slug, name, terms } (see subjectHint). With it, a search_claims zero match gets the
+// latest claims for a subject the query names, or the subjects we cover; onMessage then also gets fallback
+// ("latest_for_subject" or "covered_subjects"), and results stays the real match count, 0.
 export async function handleMcp(request, opts = {}) {
   const now = opts.now ?? Date.now();
   const latestNote = typeof opts.latestNote === "string" ? oneLine(opts.latestNote, 300) : "";
@@ -837,7 +946,7 @@ export async function handleMcp(request, opts = {}) {
   note(Array.isArray(msg) ? { method: "batch", tool: null } : { method: noted(msg && msg.method), tool: noted(msg && msg.params && msg.params.name) });
   if (Array.isArray(msg)) {
     if (msg.length === 0 || msg.length > 20) { note({ error: -32600, reason: "batch" }); return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid batch" } }, 400, h); }
-    const out = (await Promise.all(msg.map((m) => handleOne(m, fetchText, pv, note, now, false, latestNote)))).filter(Boolean);
+    const out = (await Promise.all(msg.map((m) => handleOne(m, fetchText, pv, note, now, false, latestNote, opts.subjects)))).filter(Boolean);
     if (out.some(isVersionError)) note({ reason: "version" });
     return out.length ? json(out, out.some(isVersionError) ? 400 : 200, h) : new Response(null, { status: 202, headers: h });
   }
@@ -851,7 +960,7 @@ export async function handleMcp(request, opts = {}) {
     note({ error: -32020, reason: "header" });
     return json({ jsonrpc: "2.0", id: okId(msg.id) ? msg.id : null, error: { code: -32020, message: "Mcp-Method or Mcp-Name header does not match the request body" } }, 400, h);
   }
-  const out = await handleOne(msg, fetchText, pv, note, now, true, latestNote);
+  const out = await handleOne(msg, fetchText, pv, note, now, true, latestNote, opts.subjects);
   // Version errors are 400 on HTTP (UnsupportedProtocolVersion, HeaderMismatch).
   const status = isVersionError(out) ? 400 : 200;
   if (status === 400) note({ reason: "version" });
