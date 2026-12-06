@@ -4,11 +4,11 @@
 
 ## Breaking AI News
 
-_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 6, 6:13 AM PT; refreshed about every 6 hours.
+_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 6, 12:16 PM PT; refreshed about every 6 hours.
 
-1. **[Bernie Sanders et al.'s "Ban ASI Act": Calls for cap of 10²⁵ FLOPS on AI training, mandatory pause on incipient RSI, new US Department of Artificial Intelligence](https://www.reddit.com/r/singularity/comments/1yduljb/bernie_sanders_et_als_ban_asi_act_calls_for_cap/)**
-   - Reddit (r/singularity): 152 upvotes*, 152 comments · source: r/singularity
-   - `b-7fa4f34d7a`
+1. **[Qwen4 is really the turning point for local LLMs, 35B MoE on a 16GB Mac](https://www.reddit.com/r/LocalLLaMA/comments/1yeaakd/qwen4_is_really_the_turning_point_for_local_llms/)**
+   - Reddit (r/LocalLLaMA): 304 upvotes*, 81 comments across 2 posts · source: r/LocalLLaMA
+   - `b-bdc50f6a25`
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
