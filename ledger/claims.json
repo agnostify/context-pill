@@ -10674,6 +10674,430 @@
    "recheck_on": "2026-12-15",
    "source_id": "github-changelog",
    "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-9e3ee2cb",
+   "date": "2026-12-07",
+   "category": "release",
+   "claim": "Claude Code v2.1.337 (Dec 4, 2026) adds /plugin install with a git address (git@, https:// or owner/repo), installing a plugin from the terminal for immediate use.",
+   "why_it_matters": "Plugins can be installed straight from a repo without a marketplace step, so it matters more which repos you trust.",
+   "try_this": "Run /plugin install owner/repo only with a plugin repo you have already read and trust.",
+   "evidence": [
+    {
+     "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.337",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "official GitHub release notes; no sandbox test",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Added /plugin install <git address> in the terminal",
+   "excerpt_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.337",
+   "item_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.337",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "anthropic",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-ab486856",
+   "date": "2026-12-07",
+   "category": "tool",
+   "claim": "Claude Code v2.1.335 adds /claude-api harness-audit, which scans agent harness code written for older models (loop limits, sub-agents, context management, injected reminders) and proposes fixes as a diff.",
+   "why_it_matters": "Agent code tuned for older models can hold newer ones back, and this gives you a built-in check for that.",
+   "try_this": "Run /claude-api harness-audit in an older agent repo and review the proposed diff before applying any of it.",
+   "evidence": [
+    {
+     "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.335",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "official GitHub release notes; no sandbox test",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Added /claude-api harness-audit to find agent harness code written for older models",
+   "excerpt_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.335",
+   "item_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.335",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "anthropic",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-8ca71a8e",
+   "date": "2026-12-07",
+   "category": "release",
+   "claim": "The Gemini Interactions API now accepts a system_input step mid-conversation (preview) to change system instructions or function tools without invalidating the prompt cache for earlier turns.",
+   "why_it_matters": "Long-running agents can change rules or function tools partway through, and earlier turns stay eligible for cached-token pricing. Mid-conversation tool changes currently cover function tools, not MCP server tools.",
+   "try_this": "In a test session, send a system_input step before user_input with previous_interaction_id set, and compare cached token usage against rewriting the system instruction.",
+   "evidence": [
+    {
+     "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "vendor blog post with code sample; not run",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": true,
+    "audit_verdict": "pass",
+    "audit_note": "Verdict: pass. Source: https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/"
+   },
+   "excerpt": "Developers can now update system instructions or tools in the middle of a conversation while keeping the prompt cache intact.",
+   "excerpt_url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+   "item_url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "deepmind",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-cd25582e",
+   "date": "2026-12-07",
+   "category": "release",
+   "claim": "OpenAI is rolling out dots (proactive ChatGPT agents) gradually to ChatGPT Plus users aged 18 or older in supported regions. Dots have expanded to the EEA, UK and Switzerland, and are on by default for eligible ChatGPT Enterprise workspaces unless an admin opts out.",
+   "why_it_matters": "An always-on agent is coming to the Plus tier, which raises what users expect from personal agent products.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt",
+     "kind": "primary"
+    },
+    {
+     "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+     "kind": "primary"
+    },
+    {
+     "url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "vendor announcement page lists plans and regions; OpenAI help center eligibility page read",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Dots are now available globally on Plus, Pro, Business Standard, and Business Premium plans",
+   "excerpt_url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt",
+   "item_url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "openai",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-e228361f",
+   "date": "2026-12-07",
+   "category": "research",
+   "claim": "OpenAI Economic Research reports that from April 20 to November 22, 2026, weekly frontier reasoning model requests per active business user rose 3.5x, while overall requests per active user rose 1.4x.",
+   "why_it_matters": "It suggests business users are moving toward the most capable, costlier models, which affects how to plan pricing and model choice.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://openai.com/index/the-demand-for-frontier-intelligence",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "vendor's own usage data, not independently checked",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "weekly frontier-model requests per active business user increased 3.5x, while overall requests per active user increased 1.4x",
+   "excerpt_url": "https://openai.com/index/the-demand-for-frontier-intelligence",
+   "item_url": "https://openai.com/index/the-demand-for-frontier-intelligence",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "openai",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-12-07-6e8d9ead",
+   "date": "2026-12-07",
+   "category": "release",
+   "claim": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps can no longer opt out of expiring user tokens. User access tokens for new apps expire after eight hours and must be renewed with a refresh token.",
+   "why_it_matters": "Agent integrations built on new GitHub Apps need refresh token handling, or they will break after eight hours.",
+   "try_this": "Before registering a new GitHub App or OAuth app, confirm your auth SDK supports the refresh token flow.",
+   "evidence": [
+    {
+     "url": "https://blog.github.com/changelog/2026-12-04-require-expiring-user-tokens-for-new-github-apps-and-oauth-apps-ga-ga/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "vendor changelog page read",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "User access tokens for new apps expire after eight hours.",
+   "excerpt_url": "https://blog.github.com/changelog/2026-12-04-require-expiring-user-tokens-for-new-github-apps-and-oauth-apps-ga-ga/",
+   "item_url": "https://blog.github.com/changelog/2026-12-04-require-expiring-user-tokens-for-new-github-apps-and-oauth-apps-ga-ga/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "github-changelog",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-f31cf81b",
+   "date": "2026-12-07",
+   "category": "release",
+   "claim": "GitHub Copilot server-to-server authentication is now generally available. Services and agents built with the Copilot SDK can use short-lived GitHub App installation tokens instead of a signed-in user's credentials, and usage is billed to the organization.",
+   "why_it_matters": "Headless Copilot agents can now run under an org app identity, with org budgets and policies applied, instead of borrowing a person's login.",
+   "try_this": "Read the Copilot SDK server-to-server authentication docs before building a headless Copilot service.",
+   "evidence": [
+    {
+     "url": "https://blog.github.com/changelog/2026-12-03-github-copilot-server-to-server-authentication-is-now-generally-available/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "vendor changelog page read",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Usage is attributed and billed to the organization where the app is installed.",
+   "excerpt_url": "https://blog.github.com/changelog/2026-12-03-github-copilot-server-to-server-authentication-is-now-generally-available/",
+   "item_url": "https://blog.github.com/changelog/2026-12-03-github-copilot-server-to-server-authentication-is-now-generally-available/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "github-changelog",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-ecaf948c",
+   "date": "2026-12-07",
+   "category": "tool",
+   "claim": "Copilot code review has two public preview scans for packages a pull request adds or updates. One comments on reviewed GitHub advisories (not low severity). The other flags licenses outside a built-in allowed set. Both are off by default.",
+   "why_it_matters": "Risky dependencies that coding agents add can be caught in the same pull request, before merge.",
+   "try_this": "In org or repo Settings, go to Copilot, then Code review, and turn on Dependency vulnerabilities on one test repository.",
+   "evidence": [
+    {
+     "url": "https://blog.github.com/changelog/2026-12-03-copilot-code-review-dependency-scans/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "vendor changelog page read; no sandbox test",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Both scans are off by default.",
+   "excerpt_url": "https://blog.github.com/changelog/2026-12-03-copilot-code-review-dependency-scans/",
+   "item_url": "https://blog.github.com/changelog/2026-12-03-copilot-code-review-dependency-scans/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "github-changelog",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-8fef2306",
+   "date": "2026-12-07",
+   "category": "tool",
+   "claim": "CodeQL 2.27.5 can track model-generated arguments into tool, resource and prompt handlers in the official MCP SDKs and fastmcp (JavaScript, TypeScript, Python) when the ai threat model is enabled. CodeQL 2.27.6 updates the bundled JDK for CVE-2026-114938.",
+   "why_it_matters": "MCP servers you build can now be scanned for unsafe handling of input that came from a model.",
+   "try_this": "Enable the ai threat model in CodeQL code scanning on a repository that contains an MCP server.",
+   "evidence": [
+    {
+     "url": "https://blog.github.com/changelog/2026-12-04-codeql-2-27-5-6-improves-precision-and-updates-bundled-jdk/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "vendor changelog page read; no sandbox test",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "CodeQL 2.27.5 brings detection for unsafe deserialization in Rust and tracks input to Model Context Protocol (MCP) servers",
+   "excerpt_url": "https://blog.github.com/changelog/2026-12-04-codeql-2-27-5-6-improves-precision-and-updates-bundled-jdk/",
+   "item_url": "https://blog.github.com/changelog/2026-12-04-codeql-2-27-5-6-improves-precision-and-updates-bundled-jdk/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "github-changelog",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-525f733d",
+   "date": "2026-12-07",
+   "category": "tool",
+   "claim": "VS Code's November 2026 releases (v1.145 to v1.148) add Browser Use in preview, which lets Copilot agents drive your default Chrome or Edge browser. It needs the Copilot browser extension, Node.js 22+ on PATH, and the chat.agentHost.browserUse.enabled setting.",
+   "why_it_matters": "Copilot agents can now check live web apps in your real browser. Because that includes signed-in sessions, the access needs care.",
+   "try_this": "Test it only on a browser profile with no sensitive logins, and approve site access one site at a time.",
+   "evidence": [
+    {
+     "url": "https://blog.github.com/changelog/2026-12-04-github-copilot-in-visual-studio-code-november-2026-releases/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "vendor changelog page read; no sandbox test",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "Browser Use, now in preview, lets Copilot interact directly with the default Chrome or Edge browser, including existing signed-in sessions.",
+   "excerpt_url": "https://blog.github.com/changelog/2026-12-04-github-copilot-in-visual-studio-code-november-2026-releases/",
+   "item_url": "https://blog.github.com/changelog/2026-12-04-github-copilot-in-visual-studio-code-november-2026-releases/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "github-changelog",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-ee87b08c",
+   "date": "2026-12-07",
+   "category": "automation",
+   "claim": "Cursor, now calling itself Grok Build, made Cloud Agents multiplayer by default. Mentioning @Build in Slack, Teams, Linear, GitHub or Jira starts an agent that same-team teammates with repo access can steer, if shared follow-ups are on.",
+   "why_it_matters": "Shared agents in team chat can take context from several people without exposing anyone's personal credentials.",
+   "try_this": null,
+   "evidence": [
+    {
+     "url": "https://cursor.com/changelog/multiplayer-slack",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "vendor changelog page read; no sandbox test",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "agents run under team-owned service accounts and use each user's auth, attribution, and billing for the work.",
+   "excerpt_url": "https://cursor.com/changelog/multiplayer-slack",
+   "item_url": "https://cursor.com/changelog/multiplayer-slack",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "cursor",
+   "status_at_publication": "docs-verified"
+  },
+  {
+   "id": "2026-12-07-20fed210",
+   "date": "2026-12-07",
+   "category": "research",
+   "claim": "Voice Code Bench, now on Hugging Face's Open ASR Leaderboard, has 300 English workplace clips with 1,482 annotated values. Its authors report Whisper large-v3 and Parakeet TDT 0.6B v3 both near 10% WER, but 87.31% and 78.81% Entity Match.",
+   "why_it_matters": "Word error rate hides whether voice agents capture emails, IDs and file paths correctly. Entity Match checks whether those values can be recovered from the transcript.",
+   "try_this": "Compare speech-to-text models on the Voice Code Bench entity match column of the Open ASR Leaderboard, not WER alone.",
+   "evidence": [
+    {
+     "url": "https://huggingface.co/blog/voice-code-bench",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "vendor-claim",
+    "method": "benchmark authors' Hugging Face blog post read; scores are the authors' own evaluation, not reproduced",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "The benchmark contains 300 human-recorded English workplace clips with 1,482 annotated values",
+   "excerpt_url": "https://huggingface.co/blog/voice-code-bench",
+   "item_url": "https://huggingface.co/blog/voice-code-bench",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "huggingface",
+   "status_at_publication": "vendor-claim"
+  },
+  {
+   "id": "2026-12-07-59314004",
+   "date": "2026-12-07",
+   "category": "tool",
+   "claim": "datasette-llm 0.2a0, which Datasette Agent installs, adds a 'datasette llm' subcommand that exposes all standard LLM CLI commands. This lets you set model API keys even when Datasette was installed via Homebrew or uv tool and LLM is not on PATH.",
+   "why_it_matters": "It removes a setup snag that stopped people from connecting a model to Datasette Agent.",
+   "try_this": "After installing datasette-agent, run 'datasette llm models' to confirm the LLM commands are available.",
+   "evidence": [
+    {
+     "url": "https://simonwillison.net/2026/Dec/5/datasette-llm/",
+     "kind": "primary"
+    }
+   ],
+   "verification": {
+    "status": "docs-verified",
+    "method": "maintainer's own release post read; no sandbox test",
+    "checked_at": "2026-12-07T13:28-08:00",
+    "provisional": false,
+    "t1_audit_sample": false,
+    "audit_verdict": null,
+    "audit_note": null
+   },
+   "excerpt": "datasette-llm now adds a datasette llm sub-command to Datasette which makes all of the standard LLM commands available.",
+   "excerpt_url": "https://simonwillison.net/2026/Dec/5/datasette-llm/",
+   "item_url": "https://simonwillison.net/2026/Dec/5/datasette-llm/",
+   "scorable": true,
+   "prediction_deadline": null,
+   "state": "pending",
+   "recheck_on": "2026-12-21",
+   "source_id": "simonw",
+   "status_at_publication": "docs-verified"
   }
  ],
  "audits": [
@@ -11025,6 +11449,13 @@
    "date": "2026-12-01",
    "item_id": "2026-12-01-5867d295",
    "source_id": "simonw",
+   "tier": "T1-seed",
+   "verdict": "pass"
+  },
+  {
+   "date": "2026-12-07",
+   "item_id": "2026-12-07-8ca71a8e",
+   "source_id": "deepmind",
    "tier": "T1-seed",
    "verdict": "pass"
   }
