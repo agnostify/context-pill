@@ -5,14 +5,14 @@
 <!-- breaking:start -->
 ## Breaking AI News
 
-_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 7, 6:23 AM PT; refreshed about every 6 hours.
+_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 7, 12:12 PM PT; refreshed about every 6 hours.
 
-1. **[In Explosive New Essay, Anthropic CEO Dario Amodei States He Will Pursue Substantially Stronger AI Regulations In 2027 In Order To Slow Down Recursive Self Improvement](https://www.reddit.com/r/singularity/comments/1yevgkw/in_explosive_new_essay_anthropic_ceo_dario_amodei/)**
-   - Reddit (r/singularity): 21 upvotes*, 96 comments · source: r/singularity
-   - `b-d6d0022b93`
-2. **[Imminent Singularity Confirmed](https://www.reddit.com/r/singularity/comments/1yf07eb/imminent_singularity_confirmed/)**
-   - Reddit (r/singularity): 0 upvotes*, 54 comments · source: r/singularity
-   - `b-78f2a786b3`
+1. **[Qwen4-35B-A3B-Unbound is finally out (BF16, GGUF, Basalt NVFP4): A daily-driver uncensored model with shockingly strong RP performance (#1 lowest AI slop score on EQ-Bench (5.66) + Tier A on RP-Bench), no looping, retained IQ + coding + agentic performance (with the language leak natively fixed)](https://www.reddit.com/r/LocalLLaMA/comments/1yf9a5w/qwen435ba3bunbound_is_finally_out_bf16_gguf/)**
+   - Reddit (r/LocalLLaMA): 253 upvotes*, 94 comments · source: r/LocalLLaMA
+   - `b-5b255882e2`
+2. **[Qwen4-35B-A3B was updated with an improved MTP module](https://www.reddit.com/r/LocalLLaMA/comments/1yf212f/qwen435ba3b_was_updated_with_an_improved_mtp/)**
+   - Reddit (r/LocalLLaMA): 414 upvotes*, 94 comments · source: r/LocalLLaMA
+   - `b-1a00c7d8f6`
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
