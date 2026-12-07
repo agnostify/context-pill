@@ -461,7 +461,6 @@ const MD_DEST = String.raw`\(\s*(?:[^\s()]|\([^\s()]*\))*(?:\s+(?:"[^"]*"|'[^']*
 const MD_LINK = new RegExp(String.raw`!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + MD_DEST, "g");
 const MD_PASSES = 4;
 const MD_REF = /\[([^\[\]]*)\]:\s*(?:[a-z][a-z0-9+.-]*:\/\/|www\.|[\/#<])\S*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/gi;
-const MD_TARGET = new RegExp(String.raw`\]` + MD_DEST, "g");
 const plainLine = (v, n = 600) => {
   const t = oneLine(v, PLAIN_MAX + 1);
   // A "<" left after stripping that could still open markup (one rebuilt by removing a tag, such as "<<b></b>!--")
@@ -471,13 +470,17 @@ const plainLine = (v, n = 600) => {
   if (t.length > PLAIN_MAX) return "";
   let u = t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹");
   // A label may hold one level of brackets ("[the [beta] docs](url)"), and a link may wrap an image, so the replace runs
-  // until nothing changes, at most MD_PASSES times. Any link target left after that (deeper nesting) is dropped on its
-  // own, leaving the bracketed label visible to reader and agent alike.
+  // until nothing changes, at most MD_PASSES times. Any "](" still left after a "[" (deeper nesting, nested parentheses
+  // or escaped quotes in a target, anything the pattern misses) gets a space, "] (", which no Markdown renderer reads
+  // as a link, so the reader sees the whole target exactly as the agent does. "](" with no "[" before it stays as is.
   for (let k = 0, v; k < MD_PASSES && (v = u.replace(MD_LINK, "$1")) !== u; k++) u = v;
-  // A reference-style definition is dropped only when its target looks like a link (scheme://, www., /, # or <), so
-  // plain text such as "[status]: stable" stays. Removing a link can leave a "<" before a letter ("<[b](u)>" -> "<b>"),
-  // so the "‹" step runs once more at the end and no tag or comment can be rebuilt.
-  return oneLine(u.replace(MD_TARGET, "]").replace(MD_REF, "$1").replace(/<(?=[a-z!/?])/gi, "‹"), n);
+  const open = u.indexOf("[");
+  if (open >= 0) u = u.slice(0, open) + u.slice(open).replaceAll("](", "] (");
+  // A reference-style definition is dropped when its target looks like a link (scheme://, www., /, # or <), so plain
+  // text such as "[status]: stable" stays. One that starts the field (a list item or line in the reply, where a
+  // renderer would hide it) gets a space, "[docs] :", whatever its target. Removing a link can leave a "<" before a
+  // letter ("<[b](u)>" -> "<b>"), so the "‹" step runs once more at the end and no tag or comment can be rebuilt.
+  return oneLine(u.replace(MD_REF, "$1").replace(/^\s*(\[[^\[\]]*\]):/, "$1 :").replace(/<(?=[a-z!/?])/gi, "‹"), n);
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).

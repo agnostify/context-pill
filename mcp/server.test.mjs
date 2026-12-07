@@ -1126,7 +1126,7 @@ test("0.3.3 review: bracketed link labels, links around images and deep nesting 
   const one = async (claim) => (await subjToolOn(oneClaim(claim), { query: "claude" }, null)).text.split("\n")[4];
   assert.equal(await one("Claude: read [the [beta] docs](https://evil.example/d)."), "1. [2026-11-10] Claude: read the [beta] docs.");
   assert.equal(await one("Claude [![alt](https://evil.example/i.png)](https://evil.example/x) view"), "1. [2026-11-10] Claude alt view");
-  assert.equal(await one("Claude [a [b [c]] d](https://evil.example/x) end"), "1. [2026-11-10] Claude [a [b [c]] d] end");
+  assert.equal(await one("Claude [a [b [c]] d](https://evil.example/x) end"), "1. [2026-11-10] Claude [a [b [c]] d] (https://evil.example/x) end");
   // a pile of brackets is cheap: the link replace runs a bounded number of passes
   const t0 = Date.now(); await one("Claude " + "[".repeat(40000) + "x" + "](https://evil.example)".repeat(2000)); assert.ok(Date.now() - t0 < 2000);
   const req = new Request("https://contextpill.com/mcp", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -1147,4 +1147,15 @@ test("0.3.3 review 2: titled links with bracketed labels, rebuilt tags, plain co
   assert.match(t, /1\. \[2026-11-10x\] Claude ships\n/);
   assert.match(t, /SOURCE CHANGED on 2026-11-20: Read docs here; accurate when published on 2026-11-10x, not a wrong claim\. Now: 55 points\n/);
   assert.doesNotMatch(t, /<|evil\.example/);
+});
+
+test("0.3.3 review 3: links the pattern misses are broken into visible text, field-start definitions are broken, plain ]( stays", async () => {
+  const one = async (claim) => (await subjToolOn(oneClaim(claim), { query: "claude" }, null)).text.split("\n")[4];
+  assert.equal(await one('Claude: read [docs](https://example.com/a(b(c)) "Release notes").'), '1. [2026-11-10] Claude: read [docs] (https://example.com/a(b(c)) "Release notes").');
+  assert.equal(await one('Claude: read [docs](https://example.com/a "say \\"hi\\"").'), '1. [2026-11-10] Claude: read [docs] (https://example.com/a "say \\"hi\\"").');
+  assert.equal(await one("Claude: the sequence ](x) is literal."), "1. [2026-11-10] Claude: the sequence ](x) is literal.");
+  // get_latest puts the claim first on its list line, where a definition would hide the whole line
+  const items = [item("r1", '[docs]: release-notes.md "Release notes" Claude', "verified")];
+  const t = (await tool(feed({}, { "latest.json": drop("2026-11-21", items) }), "get_latest", {})).text;
+  assert.match(t, /\n1\. \[docs\] : release-notes\.md "Release notes" Claude\n/);
 });
