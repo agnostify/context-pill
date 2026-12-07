@@ -458,9 +458,8 @@ const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
 // 100,000 characters (only a broken feed row) is left out whole rather than cut, which could leave half a tag.
 const PLAIN_MAX = 100000;
 const MD_DEST = String.raw`\(\s*(?:[^\s()]|\([^\s()]*\))*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)`;
-const MD_LINK = new RegExp(String.raw`!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + MD_DEST, "g");
+const MD_LINK = new RegExp(String.raw`(?<!\\)!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + MD_DEST, "g");
 const MD_PASSES = 4;
-const MD_REF = /\[([^\[\]]*)\]:\s*(?:[a-z][a-z0-9+.-]*:\/\/|www\.|[\/#<])\S*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/gi;
 const plainLine = (v, n = 600) => {
   const t = oneLine(v, PLAIN_MAX + 1);
   // A "<" left after stripping that could still open markup (one rebuilt by removing a tag, such as "<<b></b>!--")
@@ -476,11 +475,11 @@ const plainLine = (v, n = 600) => {
   for (let k = 0, v; k < MD_PASSES && (v = u.replace(MD_LINK, "$1")) !== u; k++) u = v;
   const open = u.indexOf("[");
   if (open >= 0) u = u.slice(0, open) + u.slice(open).replaceAll("](", "] (");
-  // A reference-style definition is dropped when its target looks like a link (scheme://, www., /, # or <), so plain
-  // text such as "[status]: stable" stays. One that starts the field (a list item or line in the reply, where a
-  // renderer would hide it) gets a space, "[docs] :", whatever its target. Removing a link can leave a "<" before a
-  // letter ("<[b](u)>" -> "<b>"), so the "‹" step runs once more at the end and no tag or comment can be rebuilt.
-  return oneLine(u.replace(MD_REF, "$1").replace(/^\s*(\[[^\[\]]*\]):/, "$1 :").replace(/<(?=[a-z!/?])/gi, "‹"), n);
+  // A reference-style definition hides only where it starts a line, so only one that starts the field (a list item in
+  // the reply) is touched: it gets a space, "[docs] :". Mid-line "[path]: /tmp/log" is shown as written. Removing a
+  // link can leave a "<" before a letter ("<[b](u)>" -> "<b>"), so the "‹" step runs once more at the end and no tag or
+  // comment can be rebuilt. An escaped "\[" never starts a link, so "\[docs](notes)" stays as written.
+  return oneLine(u.replace(/^\s*(\[[^\[\]]*\]):/, "$1 :").replace(/<(?=[a-z!/?])/gi, "‹"), n);
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
