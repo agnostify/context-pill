@@ -1121,3 +1121,16 @@ test("0.3.3: get_latest cleans claims, methods, sources, steps and quotes, for t
   }
   assert.match((await tool(f, "get_latest", {})).text, /\(scanner day 37 x l\)/);
 });
+
+test("0.3.3 review: bracketed link labels, links around images and deep nesting never keep a hidden target; latestNote is plain too", async () => {
+  const one = async (claim) => (await subjToolOn(oneClaim(claim), { query: "claude" }, null)).text.split("\n")[4];
+  assert.equal(await one("Claude: read [the [beta] docs](https://evil.example/d)."), "1. [2026-11-10] Claude: read the [beta] docs.");
+  assert.equal(await one("Claude [![alt](https://evil.example/i.png)](https://evil.example/x) view"), "1. [2026-11-10] Claude alt view");
+  assert.equal(await one("Claude [a [b [c]] d](https://evil.example/x) end"), "1. [2026-11-10] Claude [a [b [c]] d] end");
+  // a pile of brackets is cheap: the link replace runs a bounded number of passes
+  const t0 = Date.now(); await one("Claude " + "[".repeat(40000) + "x" + "](https://evil.example)".repeat(2000)); assert.ok(Date.now() - t0 < 2000);
+  const req = new Request("https://contextpill.com/mcp", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_latest", arguments: {} } }) });
+  const r = JSON.parse(await (await handleMcp(req, { fetchText: feed({}).fetchText, now: NOON_NOV21, latestNote: "Read [the notes](https://evil.example/n) <!-- x -->now." })).text());
+  assert.equal(r.result.content[1].text, "Read the notes now.");
+});

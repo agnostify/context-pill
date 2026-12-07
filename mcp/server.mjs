@@ -457,14 +457,23 @@ const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
 // Markup is stripped from the whole field before the display cut, so a long tag is never cut open. A field over
 // 100,000 characters (only a broken feed row) is left out whole rather than cut, which could leave half a tag.
 const PLAIN_MAX = 100000;
+const MD_DEST = String.raw`\(\s*(?:[^\s()]|\([^\s()]*\))*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)`;
+const MD_LINK = new RegExp(String.raw`!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + MD_DEST, "g");
+const MD_PASSES = 4;
+const MD_TARGET = new RegExp(String.raw`\]` + MD_DEST, "g");
 const plainLine = (v, n = 600) => {
   const t = oneLine(v, PLAIN_MAX + 1);
   // A "<" left after stripping that could still open markup (one rebuilt by removing a tag, such as "<<b></b>!--")
   // becomes "‹", so no comment or tag can reopen. A plain "<1s" stays as written.
   // Markdown links and images keep only their visible text, so a renderer cannot hide a link target or title from
   // the reader that the agent still receives; a bare reference-style definition is dropped the same way.
-  return t.length > PLAIN_MAX ? "" : oneLine(t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹")
-    .replace(/!?\[([^\[\]]*)\]\(\s*(?:[^\s()]|\([^\s()]*\))*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/g, "$1").replace(/\[([^\[\]]*)\]:\s*\S+(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/g, "$1"), n);
+  if (t.length > PLAIN_MAX) return "";
+  let u = t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹");
+  // A label may hold one level of brackets ("[the [beta] docs](url)"), and a link may wrap an image, so the replace runs
+  // until nothing changes, at most MD_PASSES times. Any link target left after that (deeper nesting) is dropped on its
+  // own, leaving the bracketed label visible to reader and agent alike.
+  for (let k = 0, v; k < MD_PASSES && (v = u.replace(MD_LINK, "$1")) !== u; k++) u = v;
+  return oneLine(u.replace(MD_TARGET, "]").replace(/\[([^\[\]]*)\]:\s*\S+(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/g, "$1"), n);
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
@@ -910,7 +919,7 @@ async function readBounded(request, max) {
 // ("latest_for_subject" or "covered_subjects"), and results stays the real match count, 0.
 export async function handleMcp(request, opts = {}) {
   const now = opts.now ?? Date.now();
-  const latestNote = typeof opts.latestNote === "string" ? oneLine(opts.latestNote, 300) : "";
+  const latestNote = typeof opts.latestNote === "string" ? plainLine(opts.latestNote, 300) : "";
   const fetchText = requestFetcher(opts.fetchText || defaultFetchText, opts.fetchTimeoutMs || FETCH_TIMEOUT_MS);
   // Origin check (Streamable HTTP spec): browsers may call only from the allowed origins.
   // Requests without an Origin header (CLI and desktop MCP clients) are allowed.
