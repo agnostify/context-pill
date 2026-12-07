@@ -460,6 +460,7 @@ const PLAIN_MAX = 100000;
 const MD_DEST = String.raw`\(\s*(?:[^\s()]|\([^\s()]*\))*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)`;
 const MD_LINK = new RegExp(String.raw`!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + MD_DEST, "g");
 const MD_PASSES = 4;
+const MD_REF = /\[([^\[\]]*)\]:\s*(?:[a-z][a-z0-9+.-]*:\/\/|www\.|[\/#<])\S*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/gi;
 const MD_TARGET = new RegExp(String.raw`\]` + MD_DEST, "g");
 const plainLine = (v, n = 600) => {
   const t = oneLine(v, PLAIN_MAX + 1);
@@ -473,7 +474,10 @@ const plainLine = (v, n = 600) => {
   // until nothing changes, at most MD_PASSES times. Any link target left after that (deeper nesting) is dropped on its
   // own, leaving the bracketed label visible to reader and agent alike.
   for (let k = 0, v; k < MD_PASSES && (v = u.replace(MD_LINK, "$1")) !== u; k++) u = v;
-  return oneLine(u.replace(MD_TARGET, "]").replace(/\[([^\[\]]*)\]:\s*\S+(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/g, "$1"), n);
+  // A reference-style definition is dropped only when its target looks like a link (scheme://, www., /, # or <), so
+  // plain text such as "[status]: stable" stays. Removing a link can leave a "<" before a letter ("<[b](u)>" -> "<b>"),
+  // so the "‹" step runs once more at the end and no tag or comment can be rebuilt.
+  return oneLine(u.replace(MD_TARGET, "]").replace(MD_REF, "$1").replace(/<(?=[a-z!/?])/gi, "‹"), n);
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).

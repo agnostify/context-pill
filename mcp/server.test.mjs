@@ -1134,3 +1134,17 @@ test("0.3.3 review: bracketed link labels, links around images and deep nesting 
   const r = JSON.parse(await (await handleMcp(req, { fetchText: feed({}).fetchText, now: NOON_NOV21, latestNote: "Read [the notes](https://evil.example/n) <!-- x -->now." })).text());
   assert.equal(r.result.content[1].text, "Read the notes now.");
 });
+
+test("0.3.3 review 2: titled links with bracketed labels, rebuilt tags, plain colons, dates and source-change notes", async () => {
+  const one = async (claim) => (await subjToolOn(oneClaim(claim), { query: "claude" }, null)).text.split("\n")[4];
+  assert.equal(await one('Claude [docs [beta]](https://evil.example/d "Release notes") now'), "1. [2026-11-10] Claude docs [beta] now");
+  assert.equal(await one("Claude shows <[b](https://evil.example/d)>bold text"), "1. [2026-11-10] Claude shows ‹b>bold text");
+  assert.equal(await one("Claude logs [status]: stable"), "1. [2026-11-10] Claude logs [status]: stable");
+  assert.equal(await one("Claude [ref]: https://evil.example/r \"t\" ok"), "1. [2026-11-10] Claude ref ok");
+  const led = { claims: [{ id: "x1", date: "2026-11-10<b>x</b>", claim: "Claude ships", category: "release", source_id: "s", evidence: [],
+    source_change: { changed_on: "2026-11-20<!-- h -->", note: "Read <b>docs</b> [here](https://evil.example)", now_shows: "<i>55</i> points" } }] };
+  const t = (await subjToolOn(led, { query: "claude" }, null)).text;
+  assert.match(t, /1\. \[2026-11-10x\] Claude ships\n/);
+  assert.match(t, /SOURCE CHANGED on 2026-11-20: Read docs here; accurate when published on 2026-11-10x, not a wrong claim\. Now: 55 points\n/);
+  assert.doesNotMatch(t, /<|evil\.example/);
+});
