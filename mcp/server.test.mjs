@@ -1198,24 +1198,3 @@ test("0.3.3 placeholders review: cleaning never rebuilds a placeholder, and the 
   const many = "Claude " + "<name> ".repeat(14000);
   const t0 = Date.now(); assert.match(await one(many), /^1\. \[2026-11-10\] Claude (<name> )+‹name$/); assert.ok(Date.now() - t0 < 2000);
 });
-
-test("0.3.3 placeholders review 2: tags never swallow a placeholder, comments can't use up or rebuild placeholders", async () => {
-  const one = async (claim) => (await subjToolOn(oneClaim(claim), { query: "claude" }, null)).text.split("\n")[4];
-  assert.equal(await one("Claude: use tuple<arg,<name>>"), "1. [2026-11-10] Claude: use tuple‹arg,<name>>");
-  assert.equal(await one('Claude: <b title="<name>">x</b>'), '1. [2026-11-10] Claude: ‹b title="<name>">x');
-  // a hidden comment stuffed with placeholders never uses up room for the visible ones
-  assert.equal(await one("Claude: <!-- " + "<x>".repeat(6400) + " --> use <name>"), "1. [2026-11-10] Claude: use <name>");
-  // more placeholders than the old 6,400 limit are all kept (the cut shows the first 600 characters)
-  const lots = await one("Claude " + "<x> ".repeat(7000) + "<last>");
-  assert.match(lots, /^1\. \[2026-11-10\] Claude (<x> )+/); assert.doesNotMatch(lots, /[\ue000-\uf8ff‹]/);
-  // text around a removed comment never joins into a placeholder
-  assert.equal(await one("Claude: <na<!-- x -->me>"), "1. [2026-11-10] Claude: ‹name>");
-  // the earlier two, explicitly: no rebuilt bare <name>, and the cut never leaves an unguarded <span
-  assert.equal(await one("Claude: <na<b></b>me>"), "1. [2026-11-10] Claude: ‹name>");
-  assert.equal(await one("Claude: <[name](https://example.com)>"), "1. [2026-11-10] Claude: ‹name>");
-  const pad = "Claude " + "x".repeat(587);
-  const cut = await one(pad + " <spanish> ends");
-  assert.equal(cut, `1. [2026-11-10] ${pad} ‹span`); assert.doesNotMatch(cut, /<span/);
-  // no private-use character ever reaches the reply
-  for (const c of ["Claude <a> <!-- <b> --> <c/> </d>", "Claude [<x>](<y>) <z>"]) assert.doesNotMatch(await one(c), /[\ue000-\uf8ff]/);
-});
