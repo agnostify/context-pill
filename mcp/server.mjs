@@ -464,12 +464,15 @@ const HTML_TAGS = new Set(("a abbr acronym address applet area article aside aud
   "progress q rb rp rt rtc ruby s samp script search section select slot small source spacer span strike strong style sub " +
   "summary sup svg table tbody td template textarea tfoot th thead time title tr track tt u ul var video wbr xmp").split(" "));
 // The name may not be cut short to make a match ("<scriptx>" is never read as "<script" plus "x>").
-const TAG = /<\/?([a-z][a-z0-9-]*)(?![a-z0-9-])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi;
-const isPlaceholder = (name, rest) => !HTML_TAGS.has(name.toLowerCase()) && (rest === "" || rest === "/");
-const dropTag = (m, name, rest) => (isPlaceholder(name, rest) ? m : "");
-// A "<" that could still open markup becomes "‹"; a kept placeholder is left alone.
-const LT = /<(?=[a-z!/?])(?:\/?([a-z][a-z0-9-]*)(\/?)>)?/gi;
-const guardLt = (m, name, rest) => (name !== undefined && isPlaceholder(name, rest) ? m : "‹" + m.slice(1));
+// Placeholders written in the stored text are set aside first (each as one private-use character, which oneLine has
+// already removed from the text itself), the rest is cleaned exactly as before, and they are put back at the end. So a
+// placeholder is only ever one that was there as written: cleaning can never rebuild one ("<na<b></b>me>" is "‹name>").
+const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+const PLACEHOLDER = /<\/?([a-z][a-z0-9-]*)\/?>/gi;
+const SLOT0 = 0xe000, SLOTS = 6400; // U+E000 to U+F8FF; past that many placeholders the rest are cleaned like any tag
+const SLOT = /[\ue000-\uf8ff]/g;
+// A "<" that could still open markup becomes "‹".
+const LT = /<(?=[a-z!/?])/gi;
 // Markup is stripped from the whole field before the display cut, so a long tag is never cut open. A field over
 // 100,000 characters (only a broken feed row) is left out whole rather than cut, which could leave half a tag.
 const PLAIN_MAX = 100000;
@@ -483,7 +486,10 @@ const plainLine = (v, n = 600) => {
   // Markdown links and images keep only their visible text, so a renderer cannot hide a link target or title from
   // the reader that the agent still receives; a bare reference-style definition is dropped the same way.
   if (t.length > PLAIN_MAX) return "";
-  let u = t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, dropTag).replace(LT, guardLt);
+  const kept = [];
+  let u = t.replace(PLACEHOLDER, (m, name) => (HTML_TAGS.has(name.toLowerCase()) || kept.length >= SLOTS ? m :
+    String.fromCharCode(SLOT0 + kept.push(m) - 1)));
+  u = u.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(LT, "‹");
   // A label may hold one level of brackets ("[the [beta] docs](url)"), and a link may wrap an image, so the replace runs
   // until nothing changes, at most MD_PASSES times. Any "](" still left after a "[" (deeper nesting, nested parentheses
   // or escaped quotes in a target, anything the pattern misses) gets a space, "] (", which no Markdown renderer reads
@@ -495,7 +501,10 @@ const plainLine = (v, n = 600) => {
   // the reply) is touched: it gets a space, "[docs] :". Mid-line "[path]: /tmp/log" is shown as written. Removing a
   // link can leave a "<" before a letter ("<[b](u)>" -> "<b>"), so the "‹" step runs once more at the end and no tag or
   // comment can be rebuilt. An escaped "\[" never starts a link, so "\[docs](notes)" stays as written.
-  return oneLine(u.replace(/^\s*(\[[^\[\]]*\]):/, "$1 :").replace(LT, guardLt), n);
+  u = u.replace(/^\s*(\[[^\[\]]*\]):/, "$1 :").replace(LT, "‹").replace(SLOT, (c) => kept[c.charCodeAt(0) - SLOT0]);
+  // The display cut can split a placeholder ("<server-na"), which could then open a tag across the reply's next line,
+  // so a "<" with no ">" after it to the end of the field becomes "‹" too.
+  return oneLine(u, n).replace(/<(?=[a-z!/?][^>]*$)/i, "‹");
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).

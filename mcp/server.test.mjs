@@ -1180,3 +1180,21 @@ test("0.3.3 placeholders: non-HTML angle-bracket text is kept, real HTML tags st
   // a long run of letters after "<" is cheap
   const t0 = Date.now(); await one("Claude <" + "a".repeat(99000)); await one("Claude " + "<a".repeat(40000)); assert.ok(Date.now() - t0 < 2000);
 });
+
+test("0.3.3 placeholders review: cleaning never rebuilds a placeholder, and the display cut never leaves half a tag", async () => {
+  const one = async (claim) => (await subjToolOn(oneClaim(claim), { query: "claude" }, null)).text.split("\n")[4];
+  assert.equal(await one("Claude: <na<b></b>me>"), "1. [2026-11-10] Claude: ‹name>");
+  assert.equal(await one("Claude: <[name](https://example.com)>"), "1. [2026-11-10] Claude: ‹name>");
+  // a real placeholder next to a rebuilt one: only the real one is kept
+  assert.equal(await one("Claude: <name> and <na<i></i>me>"), "1. [2026-11-10] Claude: <name> and ‹name>");
+  // a placeholder inside a removed comment or link target goes with it
+  assert.equal(await one("Claude: <!-- <name> --> [x](<name>) ok"), "1. [2026-11-10] Claude: x ok");
+  const pad = "Claude " + "x".repeat(587);
+  assert.equal(await one(pad + " <spanish> ends"), `1. [2026-11-10] ${pad} ‹span`);
+  assert.equal(await one(pad + " <server-name> ends"), `1. [2026-11-10] ${pad} ‹serv`);
+  const fits = "Claude " + "x".repeat(583);
+  assert.equal(await one(fits + " <name> ends"), `1. [2026-11-10] ${fits} <name> en`);
+  // many placeholders stay cheap and are all kept
+  const many = "Claude " + "<name> ".repeat(14000);
+  const t0 = Date.now(); assert.match(await one(many), /^1\. \[2026-11-10\] Claude (<name> )+‹name$/); assert.ok(Date.now() - t0 < 2000);
+});
