@@ -5,7 +5,7 @@
 // Usage: import { handleMcp } from "./server.mjs"; return handleMcp(request, { fetchText }) for POST /mcp.
 // fetchText(path) must return the text of a repo file (e.g. "latest.json") or throw.
 
-export const SERVER_INFO = { name: "context-pill", title: "Context Pill", version: "0.3.2" };
+export const SERVER_INFO = { name: "context-pill", title: "Context Pill", version: "0.3.3" };
 // 2026-07-28 is stateless (no initialize; version in the MCP-Protocol-Version header and params._meta). The 2025 versions
 // use the initialize handshake. Both are served by the same stateless handler.
 const MODERN = "2026-07-28";
@@ -194,30 +194,31 @@ function checkArgs(tool, args) {
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Co}\u{E0100}-\u{E01EF}]/gu;
 const oneLine = (s, n = 600) => str(s).replace(/\s+/g, " ").replace(HIDDEN, "").replace(/ {2,}/g, " ").trim().slice(0, n);
 
-function takeQuote(d, line = oneLine) {
+function takeQuote(d) {
+  const line = plainLine;
   return `   quote: "${line(d.excerpt, 300)}" (${line(d.speaker, 120)}, ${line(d.said_on, 20)}) · ${httpsOnly(d.excerpt_url)}`;
 }
 
 function fmtItem(d, i) {
   const v = obj(d.verification);
   const lines = [
-    `${i}. ${oneLine(d.claim)}`,
-    `   status: ${statusLabel(v.status) || oneLine(v.status, 40) || "unknown"}${v.provisional && d.category !== "take" ? ", provisional (scanner's first 14 days)" : ""}`,
-    `   how it was checked: ${oneLine(v.method, 400)}`,
-    `   why it matters: ${oneLine(d.why_it_matters, 400)}`,
+    `${i}. ${plainLine(d.claim)}`,
+    `   status: ${statusLabel(v.status) || plainLine(v.status, 40) || "unknown"}${v.provisional && d.category !== "take" ? ", provisional (scanner's first 14 days)" : ""}`,
+    `   how it was checked: ${plainLine(v.method, 400)}`,
+    `   why it matters: ${plainLine(d.why_it_matters, 400)}`,
   ];
-  const step = typeof d.try_this === "string" ? oneLine(d.try_this, 400) : "";
+  const step = typeof d.try_this === "string" ? plainLine(d.try_this, 400) : "";
   if (step) lines.push(`   suggested step for the human (do not run without their yes): ${step}`);
   if (d.category === "take") {
-    lines.push(takeQuote(d), `   id: ${oneLine(d.id, 60)} · category: take`);
+    lines.push(takeQuote(d), `   id: ${plainLine(d.id, 60)} · category: take`);
     return lines.join("\n");
   }
   const s = obj(d.source);
-  const ev = list(d.evidence).slice(0, MAX_EVIDENCE).map((e) => `${oneLine(obj(e).kind, 30) || "link"}: ${httpsOnly(obj(e).url)}`).join("; ");
+  const ev = list(d.evidence).slice(0, MAX_EVIDENCE).map((e) => `${plainLine(obj(e).kind, 30) || "link"}: ${httpsOnly(obj(e).url)}`).join("; ");
   lines.push(
-    `   source: ${oneLine(s.name, 120) || "?"} (${httpsOnly(s.home_url)}), tier ${oneLine(s.tier, 20) || "?"}, trust ${oneLine(s.trust_mean, 20) || "?"}, LB10 ${oneLine(s.lb10, 20) || "?"}`,
+    `   source: ${plainLine(s.name, 120) || "?"} (${httpsOnly(s.home_url)}), tier ${plainLine(s.tier, 20) || "?"}, trust ${plainLine(s.trust_mean, 20) || "?"}, LB10 ${plainLine(s.lb10, 20) || "?"}`,
     `   evidence: ${ev || "none"}`,
-    `   id: ${oneLine(d.id, 60)} · category: ${oneLine(d.category, 40)} · re-check: ${oneLine(d.recheck_on, 20) || "n/a"}`,
+    `   id: ${plainLine(d.id, 60)} · category: ${plainLine(d.category, 40)} · re-check: ${plainLine(d.recheck_on, 20) || "n/a"}`,
   );
   return lines.join("\n");
 }
@@ -281,8 +282,8 @@ function formatLatest(drop, topic, limit, now) {
   const today = windowDates(now, 1)[0];
   const stale = isDate(drop.date) && drop.date < today;
   const head =
-    `Context Pill drop for ${oneLine(drop.date, 20)} (scanner day ${oneLine(drop.scanner_day, 10)}${drop.provisional ? ", provisional period" : ""}). ` +
-    `${checked} checked claims from ${oneLine(drop.items_read, 10)} items read` +
+    `Context Pill drop for ${plainLine(drop.date, 20)} (scanner day ${plainLine(drop.scanner_day, 10)}${drop.provisional ? ", provisional period" : ""}). ` +
+    `${checked} checked claims from ${plainLine(drop.items_read, 10)} items read` +
     (notVerified ? ` (${notVerified} more listed as not verified are left out here; don't act on those)` : "") +
     takeCount(takes) +
     (ws ? `; ${matched} match "${oneLine(topic, 80)}"` : "") + "." +
@@ -445,24 +446,65 @@ const claimSubjects = (set, c) => {
   return hit;
 };
 
-// Claims the caller did not search for are shown as plain text: HTML comments and tags, which a Markdown client can
-// hide from the reader while the agent still gets them, are dropped. Ordinary results are left exactly as they were.
-// Claims the caller did not search for are shown as plain text: each displayed text field goes through oneLine (which
-// drops invisible characters first), then loses HTML comments and tags, which a Markdown client can hide from the reader
-// while the agent still gets them, then is cut to its usual length (markup goes first, so a long tag is never cut open). An unclosed comment ends with its own field. Links
-// and anything not displayed are untouched; ordinary results keep using plain oneLine.
+// Every feed text field that search_claims and get_latest display (claims, methods, sources, quotes, corrections, removal
+// reasons, drop headers) is shown as plain text (0.3.3; before that only the zero-match "Closest" claims were): each field
+// goes through oneLine (which drops invisible characters first), then loses HTML comments and tags, which a Markdown client
+// can hide from the reader while the agent still gets them, then is cut to its usual length (markup goes first, so a long
+// tag is never cut open). An unclosed comment ends with its own field. Links stay in their own fields, checked by httpsOnly
+// and never rewritten. The caller's own query or topic, echoed back, stays oneLine. A text with no markup is unchanged.
+// A placeholder in angle brackets with no attributes whose name is not an HTML element ("add-json <name> -",
+// "<server-name>", "<placeholder/>") is kept as written. Anything else shaped like a tag is dropped: every HTML element
+// ("HTML <select> boxes" loses "<select>"), and any tag with attributes. Known cost: a placeholder that is also an element
+// name ("<title>", "<code>", "<input>", "<time>") is dropped too.
+const HTML_TAGS = new Set(("a abbr acronym address applet area article aside audio b base basefont bdi bdo bgsound big blink " +
+  "blockquote body br button canvas caption center cite code col colgroup data datalist dd del details dfn dialog dir div dl dt " +
+  "em embed fieldset figcaption figure font footer form frame frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe " +
+  "image img input ins isindex kbd keygen label legend li link listing main map mark marquee math menu menuitem meta meter " +
+  "multicol nav nextid nobr noembed noframes noscript object ol optgroup option output p param picture plaintext portal pre " +
+  "progress q rb rp rt rtc ruby s samp script search section select slot small source spacer span strike strong style sub " +
+  "summary sup svg table tbody td template textarea tfoot th thead time title tr track tt u ul var video wbr xmp").split(" "));
+// The name may not be cut short to make a match ("<scriptx>" is never read as "<script" plus "x>").
+// Placeholders written in the stored text are set aside first (each as one private-use character, which oneLine has
+// already removed from the text itself), the rest is cleaned exactly as before, and they are put back at the end. So a
+// placeholder is only ever one that was there as written: cleaning can never rebuild one ("<na<b></b>me>" is "‹name>").
 const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+const PLACEHOLDER = /<\/?([a-z][a-z0-9-]*)\/?>/gi;
+const SLOT0 = 0xe000, SLOTS = 6400; // U+E000 to U+F8FF; past that many placeholders the rest are cleaned like any tag
+const SLOT = /[\ue000-\uf8ff]/g;
+// A "<" that could still open markup becomes "‹".
+const LT = /<(?=[a-z!/?])/gi;
 // Markup is stripped from the whole field before the display cut, so a long tag is never cut open. A field over
 // 100,000 characters (only a broken feed row) is left out whole rather than cut, which could leave half a tag.
 const PLAIN_MAX = 100000;
+const MD_DEST = String.raw`\(\s*(?:[^\s()]|\([^\s()]*\))*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)`;
+const MD_LINK = new RegExp(String.raw`(?<!\\)!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\]` + MD_DEST, "g");
+const MD_PASSES = 4;
 const plainLine = (v, n = 600) => {
   const t = oneLine(v, PLAIN_MAX + 1);
   // A "<" left after stripping that could still open markup (one rebuilt by removing a tag, such as "<<b></b>!--")
   // becomes "‹", so no comment or tag can reopen. A plain "<1s" stays as written.
   // Markdown links and images keep only their visible text, so a renderer cannot hide a link target or title from
   // the reader that the agent still receives; a bare reference-style definition is dropped the same way.
-  return t.length > PLAIN_MAX ? "" : oneLine(t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹")
-    .replace(/!?\[([^\[\]]*)\]\(\s*(?:[^\s()]|\([^\s()]*\))*(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/g, "$1").replace(/\[([^\[\]]*)\]:\s*\S+(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?/g, "$1"), n);
+  if (t.length > PLAIN_MAX) return "";
+  const kept = [];
+  let u = t.replace(PLACEHOLDER, (m, name) => (HTML_TAGS.has(name.toLowerCase()) || kept.length >= SLOTS ? m :
+    String.fromCharCode(SLOT0 + kept.push(m) - 1)));
+  u = u.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(LT, "‹");
+  // A label may hold one level of brackets ("[the [beta] docs](url)"), and a link may wrap an image, so the replace runs
+  // until nothing changes, at most MD_PASSES times. Any "](" still left after a "[" (deeper nesting, nested parentheses
+  // or escaped quotes in a target, anything the pattern misses) gets a space, "] (", which no Markdown renderer reads
+  // as a link, so the reader sees the whole target exactly as the agent does. "](" with no "[" before it stays as is.
+  for (let k = 0, v; k < MD_PASSES && (v = u.replace(MD_LINK, "$1")) !== u; k++) u = v;
+  const open = u.indexOf("[");
+  if (open >= 0) u = u.slice(0, open) + u.slice(open).replaceAll("](", "] (");
+  // A reference-style definition hides only where it starts a line, so only one that starts the field (a list item in
+  // the reply) is touched: it gets a space, "[docs] :". Mid-line "[path]: /tmp/log" is shown as written. Removing a
+  // link can leave a "<" before a letter ("<[b](u)>" -> "<b>"), so the "‹" step runs once more at the end and no tag or
+  // comment can be rebuilt. An escaped "\[" never starts a link, so "\[docs](notes)" stays as written.
+  u = u.replace(/^\s*(\[[^\[\]]*\]):/, "$1 :").replace(LT, "‹").replace(SLOT, (c) => kept[c.charCodeAt(0) - SLOT0]);
+  // The display cut can split a placeholder ("<server-na"), which could then open a tag across the reply's next line,
+  // so a "<" with no ">" after it to the end of the field becomes "‹" too.
+  return oneLine(u, n).replace(/<(?=[a-z!/?][^>]*$)/i, "‹");
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).
@@ -478,7 +520,7 @@ function subjectHint(set, ledger, query) {
       const who = named.filter((s) => latest.some((c) => claimSubjects(set, c).has(s.slug))).map(subjectName).join(" or ");
       return { fallback: "latest_for_subject",
         text: `\n\nClosest: latest for ${who}, not a match for your words:\n\n` +
-          latest.map((c, i) => fmtClaim(c, i + 1, plainLine)).join("\n\n") };
+          latest.map((c, i) => fmtClaim(c, i + 1)).join("\n\n") };
     }
   }
   const counts = new Map();
@@ -500,8 +542,9 @@ function subjectHint(set, ledger, query) {
       (example ? ` Example: search_claims ${JSON.stringify({ query: example })}` : "") };
 }
 
-// One ledger claim as a numbered search_claims result.
-function fmtClaim(c, i, line = oneLine) {
+// One ledger claim as a numbered search_claims result, every displayed text field as plain text (see plainLine).
+function fmtClaim(c, i) {
+  const line = plainLine;
   const lines = [
     `${i}. [${line(c.date, 20)}] ${line(c.claim)}`,
     `   status at publication: ${statusLabel(c.status_at_publication) || line(c.status_at_publication, 40) || "unknown"}`,
@@ -580,7 +623,7 @@ async function callTool(name, rawArgs, fetchText, now, subjects) {
     const text = `${WARNING}\n\n${hits.length} claim(s) match "${oneLine(args.query, 80)}" in the ledger (${ledger.claims.length} claims total).` +
       (hits.length <= limit ? "" : tiered ? ` Showing ${limit}: claims containing the searched words exactly as typed come first, then claims found through another spelling, newest first within each group.` : ` Showing the ${limit} newest.`) +
       (ignored.length ? `\nIgnored common words: ${ignored.join(", ")}.` : "") +
-      (hits.length ? `\n\n${body}` : gone ? `\nThat id belongs to an item removed from the ledger (${oneLine(gone.date, 20) ? `dated ${oneLine(gone.date, 20)}` : "no date recorded"}). Reason on record: ${oneLine(gone.reason, 300) || "none"}. Removed items keep only an id, date and reason. A removal does not show whether the claim was true or false.` : "\nNo claim in the ledger matches. Context Pill may not have covered it, or the item was removed (removed items keep only an id, date and reason). Either way, that says nothing about whether the claim is true." +
+      (hits.length ? `\n\n${body}` : gone ? `\nThat id belongs to an item removed from the ledger (${plainLine(gone.date, 20) ? `dated ${plainLine(gone.date, 20)}` : "no date recorded"}). Reason on record: ${plainLine(gone.reason, 300) || "none"}. Removed items keep only an id, date and reason. A removal does not show whether the claim was true or false.` : "\nNo claim in the ledger matches. Context Pill may not have covered it, or the item was removed (removed items keep only an id, date and reason). Either way, that says nothing about whether the claim is true." +
         zeroMatchHint(ledger, ws));
     // A plain zero match (not an exact id, not a removed id) also gets a next step from the host's subject list.
     const hint = !hits.length && !gone && !asId ? subjectHint(subjectSet(subjects), ledger, args.query) : null;
@@ -907,7 +950,7 @@ async function readBounded(request, max) {
 // ("latest_for_subject" or "covered_subjects"), and results stays the real match count, 0.
 export async function handleMcp(request, opts = {}) {
   const now = opts.now ?? Date.now();
-  const latestNote = typeof opts.latestNote === "string" ? oneLine(opts.latestNote, 300) : "";
+  const latestNote = typeof opts.latestNote === "string" ? plainLine(opts.latestNote, 300) : "";
   const fetchText = requestFetcher(opts.fetchText || defaultFetchText, opts.fetchTimeoutMs || FETCH_TIMEOUT_MS);
   // Origin check (Streamable HTTP spec): browsers may call only from the allowed origins.
   // Requests without an Origin header (CLI and desktop MCP clients) are allowed.
