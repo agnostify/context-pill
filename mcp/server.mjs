@@ -452,8 +452,24 @@ const claimSubjects = (set, c) => {
 // can hide from the reader while the agent still gets them, then is cut to its usual length (markup goes first, so a long
 // tag is never cut open). An unclosed comment ends with its own field. Links stay in their own fields, checked by httpsOnly
 // and never rewritten. The caller's own query or topic, echoed back, stays oneLine. A text with no markup is unchanged.
-// Known cost: text in angle brackets that only looks like a tag ("add-json <name> -", "HTML <select> boxes") is dropped too.
-const TAG = /<\/?[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
+// A placeholder in angle brackets with no attributes whose name is not an HTML element ("add-json <name> -",
+// "<server-name>", "<placeholder/>") is kept as written. Anything else shaped like a tag is dropped: every HTML element
+// ("HTML <select> boxes" loses "<select>"), and any tag with attributes. Known cost: a placeholder that is also an element
+// name ("<title>", "<code>", "<input>", "<time>") is dropped too.
+const HTML_TAGS = new Set(("a abbr acronym address applet area article aside audio b base basefont bdi bdo bgsound big blink " +
+  "blockquote body br button canvas caption center cite code col colgroup data datalist dd del details dfn dialog dir div dl dt " +
+  "em embed fieldset figcaption figure font footer form frame frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe " +
+  "image img input ins isindex kbd keygen label legend li link listing main map mark marquee math menu menuitem meta meter " +
+  "multicol nav nextid nobr noembed noframes noscript object ol optgroup option output p param picture plaintext portal pre " +
+  "progress q rb rp rt rtc ruby s samp script search section select slot small source spacer span strike strong style sub " +
+  "summary sup svg table tbody td template textarea tfoot th thead time title tr track tt u ul var video wbr xmp").split(" "));
+// The name may not be cut short to make a match ("<scriptx>" is never read as "<script" plus "x>").
+const TAG = /<\/?([a-z][a-z0-9-]*)(?![a-z0-9-])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi;
+const isPlaceholder = (name, rest) => !HTML_TAGS.has(name.toLowerCase()) && (rest === "" || rest === "/");
+const dropTag = (m, name, rest) => (isPlaceholder(name, rest) ? m : "");
+// A "<" that could still open markup becomes "‹"; a kept placeholder is left alone.
+const LT = /<(?=[a-z!/?])(?:\/?([a-z][a-z0-9-]*)(\/?)>)?/gi;
+const guardLt = (m, name, rest) => (name !== undefined && isPlaceholder(name, rest) ? m : "‹" + m.slice(1));
 // Markup is stripped from the whole field before the display cut, so a long tag is never cut open. A field over
 // 100,000 characters (only a broken feed row) is left out whole rather than cut, which could leave half a tag.
 const PLAIN_MAX = 100000;
@@ -467,7 +483,7 @@ const plainLine = (v, n = 600) => {
   // Markdown links and images keep only their visible text, so a renderer cannot hide a link target or title from
   // the reader that the agent still receives; a bare reference-style definition is dropped the same way.
   if (t.length > PLAIN_MAX) return "";
-  let u = t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, "").replace(/<(?=[a-z!/?])/gi, "‹");
+  let u = t.replace(/<!--.*?(?:-->|$)/g, "").replace(TAG, dropTag).replace(LT, guardLt);
   // A label may hold one level of brackets ("[the [beta] docs](url)"), and a link may wrap an image, so the replace runs
   // until nothing changes, at most MD_PASSES times. Any "](" still left after a "[" (deeper nesting, nested parentheses
   // or escaped quotes in a target, anything the pattern misses) gets a space, "] (", which no Markdown renderer reads
@@ -479,7 +495,7 @@ const plainLine = (v, n = 600) => {
   // the reply) is touched: it gets a space, "[docs] :". Mid-line "[path]: /tmp/log" is shown as written. Removing a
   // link can leave a "<" before a letter ("<[b](u)>" -> "<b>"), so the "‹" step runs once more at the end and no tag or
   // comment can be rebuilt. An escaped "\[" never starts a link, so "\[docs](notes)" stays as written.
-  return oneLine(u.replace(/^\s*(\[[^\[\]]*\]):/, "$1 :").replace(/<(?=[a-z!/?])/gi, "‹"), n);
+  return oneLine(u.replace(/^\s*(\[[^\[\]]*\]):/, "$1 :").replace(LT, guardLt), n);
 };
 
 // The next step from the subject list for a query that matched nothing. Returns { text, fallback } or null (no list).

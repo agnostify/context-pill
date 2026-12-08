@@ -1166,3 +1166,17 @@ test("0.3.3 review 4: escaped brackets and mid-line definitions are plain text a
   assert.equal(await one("Claude: use \\[docs](notes) in the example."), "1. [2026-11-10] Claude: use \\[docs] (notes) in the example.");
   assert.equal(await one("Claude: the label [path]: /tmp/log is shown."), "1. [2026-11-10] Claude: the label [path]: /tmp/log is shown.");
 });
+
+test("0.3.3 placeholders: non-HTML angle-bracket text is kept, real HTML tags still go", async () => {
+  const one = async (claim) => (await subjToolOn(oneClaim(claim), { query: "claude" }, null)).text.split("\n")[4];
+  // the 2026-11-17 claim comes back byte for byte
+  const real = "Claude Code v2.1.327 adds `claude mcp add-json <name> -`, which reads an MCP server's JSON config from stdin so tokens can stay off the command line.";
+  assert.equal(await one(real), `1. [2026-11-10] ${real}`);
+  assert.equal(await one("Claude: run <server-name> with <placeholder> and </name> or <name/>"), "1. [2026-11-10] Claude: run <server-name> with <placeholder> and </name> or <name/>");
+  assert.equal(await one("Claude: HTML <select> boxes, <B>bold</B>, <br/>, <img src=x>, <scriptx>"), "1. [2026-11-10] Claude: HTML boxes, bold, , , <scriptx>");
+  assert.equal(await one("Claude: <name title=\"hidden\">x</name> <!-- c --> <script>run()</script>"), "1. [2026-11-10] Claude: x</name> run()");
+  // removing markup never rebuilds a real tag, and a placeholder is never turned into one
+  assert.equal(await one("Claude: <<b></b>script>a and <[i](https://evil.example)>b"), "1. [2026-11-10] Claude: ‹script>a and ‹i>b");
+  // a long run of letters after "<" is cheap
+  const t0 = Date.now(); await one("Claude <" + "a".repeat(99000)); await one("Claude " + "<a".repeat(40000)); assert.ok(Date.now() - t0 < 2000);
+});
