@@ -4,32 +4,23 @@
 
 ## Breaking AI News
 
-_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 8, 6:12 PM PT; refreshed about every 6 hours.
+_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 9, 6:15 AM PT; refreshed about every 6 hours.
 
-1. **[Nano Banana 3 brings precise creative control to your images](https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/)**
-   - Reddit (r/singularity): 626 upvotes*, 35 comments across 2 posts · First-party: Google DeepMind / Google AI · source: Google DeepMind / Google AI
-   - `b-c9fffb49e8` · also: [company](https://blog.google/products-and-platforms/products/search/nano-banana-3-search/), [company](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/), [company](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/?utm_source=deepmind.google&utm_medium=referral&utm_campaign=gdm&utm_content=), [reddit](https://www.reddit.com/r/singularity/comments/1yg2jmq/google_launches_nano_banana_3_splits_any_flat/)
-2. **[2.5 years ago, Claude Instant offered 100k context at a time GPT-4 had 8k. This month, Qwen4 offer 1mil on 35b MOE. How far we've come.](https://www.anthropic.com/news/100k-context-windows?trk=public_post_comment-text)**
-   - Reddit (r/LocalLLaMA): 794 upvotes*, 90 comments · First-party: anthropic.com · source: anthropic.com
-   - `b-ab321020fd` · also: [reddit](https://www.reddit.com/r/LocalLLaMA/comments/1yg37j3/25_years_ago_claude_instant_offered_100k_context/)
-3. **[MoE streaming now on llama.cpp](https://www.reddit.com/r/LocalLLaMA/comments/1yg0ct2/moe_streaming_now_on_llamacpp/)**
-   - Reddit (r/LocalLLaMA): 633 upvotes*, 142 comments · source: r/LocalLLaMA
-   - `b-ef34fc377a`
-4. **[Johnson & Johnson CEO: AI has cut the time to turn a promising molecule into a drug candidate by nearly half for some drugs](https://www.reddit.com/r/singularity/comments/1yg2arz/johnson_johnson_ceo_ai_has_cut_the_time_to_turn_a/)**
-   - Reddit (r/singularity): 459 upvotes*, 98 comments · source: r/singularity
-   - `b-55f1cbc5d4`
-5. **[Microsoft gives urgent warning after AI systems show terrifying new behaviour](https://www.reddit.com/r/singularity/comments/1yg44wj/microsoft_gives_urgent_warning_after_ai_systems/)**
-   - Reddit (r/singularity): 151 upvotes*, 96 comments · source: r/singularity
-   - `b-cdd3754270`
-6. **[Anthropic has updated their usage policy: '...prohibit using Claude to develop novel or improved methods to break widely used cryptography, or to solve the mathematical problems its security relies on.'](https://www.reddit.com/r/singularity/comments/1yg38a3/anthropic_has_updated_their_usage_policy_prohibit/)**
-   - Reddit (r/singularity): 160 upvotes*, 82 comments · source: r/singularity
-   - `b-8a9691bf14`
-7. **[Microsoft calls for urgent safety laws as it says AI is ‘slipping beyond our control’ - including new checks on who is accessing AI models to prevent misuse.](https://www.reddit.com/r/LocalLLaMA/comments/1yfyxgs/microsoft_calls_for_urgent_safety_laws_as_it_says/)**
-   - Reddit (r/LocalLLaMA): 125 upvotes*, 123 comments · source: r/LocalLLaMA
-   - `b-975873bd22`
-8. **["AI told the BBC how to build and detonate a bomb" - clutch your prearls, get ready to ban school books!](https://www.reddit.com/r/LocalLLaMA/comments/1yg3b1v/ai_told_the_bbc_how_to_build_and_detonate_a_bomb/)**
-   - Reddit (r/LocalLLaMA): 121 upvotes*, 65 comments · source: r/LocalLLaMA
-   - `b-4eb3032ab6`
+1. **[Hey guys, I think Microsoft just figured out that AI can RE their products because they're freaking out now.](https://www.reddit.com/r/OpenAI/comments/1yg6znw/hey_guys_i_think_microsoft_just_figured_out_that/)**
+   - Reddit (r/OpenAI): 624 upvotes*, 266 comments · Covered by: cnbc.com · source: r/OpenAI
+   - `b-50f35d758a` · also: [outlet](https://www.cnbc.com/2026/12/08/microsoft-president-asks-congress-to-pass-ai-safety-regulation-in-2027.html)
+2. **[OpenAI and Anthropic Threatened by Companies, Developers Shifting to Cheaper Chinese Models](https://www.reddit.com/r/LocalLLaMA/comments/1yghii7/openai_and_anthropic_threatened_by_companies/)**
+   - Reddit (r/LocalLLaMA): 250 upvotes*, 92 comments · Covered by: wsj.com · source: r/LocalLLaMA
+   - `b-f75f362b20` · also: [outlet](https://www.wsj.com/tech/ai/openai-anthropic-china-ai-model-competition-7ae7665b?st=R731Fe&reflink=desktopwebshare_permalink)
+3. **[Internal OpenAI model sometimes reasons about how its actions during training will shape the behavior of future models, and appears to choose its actions accordingly](https://www.reddit.com/r/singularity/comments/1yg9euf/internal_openai_model_sometimes_reasons_about_how/)**
+   - Reddit (r/OpenAI, r/singularity): 490 upvotes*, 72 comments across 3 posts · source: r/singularity
+   - `b-a03d99397f`
+4. **[Former Anthropic & OpenAI researcher Jacob Coxon says Anthropic employees "essentially think of themselves as a superior entity to the state"—seeing AI as military-grade tech the U.S. government isn't equipped to handle safely](https://www.reddit.com/r/singularity/comments/1ygji94/former_anthropic_openai_researcher_jacob_coxon/)**
+   - Reddit (r/singularity): 142 upvotes*, 81 comments · source: r/singularity
+   - `b-70d108695d`
+5. **[Nanbeige/Nanbeige4.3-3B](https://www.reddit.com/r/LocalLLaMA/comments/1ygm4et/nanbeigenanbeige433b/)**
+   - Reddit (r/LocalLLaMA): 105 upvotes*, 38 comments · source: r/LocalLLaMA
+   - `b-18b560224f`
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
