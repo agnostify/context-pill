@@ -4,35 +4,26 @@
 
 ## Breaking AI News
 
-_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 9, 6:16 PM PT; refreshed about every 6 hours.
+_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 10, 6:16 AM PT; refreshed about every 6 hours.
 
-1. **[How Mazda and OpenAI are rethinking automotive design with Astra](https://openai.com/index/mazda-openai-automotive-design-astra)**
-   - Reddit (r/OpenAI, r/singularity): 355 upvotes*, 36 comments across 3 posts · First-party: OpenAI (and Sam Altman's blog) · source: OpenAI (and Sam Altman's blog)
-   - `b-72bcfea681` · also: [company](https://openai.com/index/mazda-openai-automotive-design-astra/), [reddit](https://www.reddit.com/r/singularity/comments/1ygvtwg/16_collaborating_ai_agents_just_cut_a_mazda_cx5s/)
-2. **[How much water and electricity does AI use?](https://openai.com/index/how-much-water-and-electricity-does-ai-use)**
-   - Reddit (r/singularity): 45 upvotes*, 26 comments · First-party: OpenAI (and Sam Altman's blog) · source: OpenAI (and Sam Altman's blog)
-   - `b-e48a163b0b` · also: [company](https://openai.com/index/how-much-water-and-electricity-does-ai-use/), [reddit](https://www.reddit.com/r/singularity/comments/1yh121j/how_much_water_and_electricity_does_ai_use/)
-3. **[Epic Games CEO Tim Sweeney Accuses Anthropic Of Pushing AI Safety Regulation To Stifle Competition](https://www.reddit.com/r/singularity/comments/1ygzeha/epic_games_ceo_tim_sweeney_accuses_anthropic_of/)**
-   - Reddit (r/singularity): 1,019 upvotes*, 395 comments · source: r/singularity
-   - `b-3fe38dc014`
-4. **[AI Safety Regulations Will Widen the Gap Between Public and Internal AI Capabilities](https://www.reddit.com/r/singularity/comments/1yh228u/ai_safety_regulations_will_widen_the_gap_between/)**
-   - Reddit (r/singularity): 423 upvotes*, 118 comments · source: r/singularity
-   - `b-5692f336a2`
-5. **[OpenAI Is Reportedly Shopping Around a Replacement for Sam Altman](https://www.reddit.com/r/OpenAI/comments/1yh1xsi/openai_is_reportedly_shopping_around_a/)**
-   - Reddit (r/OpenAI, r/singularity): 355 upvotes*, 116 comments across 2 posts · source: r/OpenAI
-   - `b-9429796a86`
-6. **[CIA spying on Chinese Labs and Sharing Data with US Labs](https://www.reddit.com/r/LocalLLaMA/comments/1yh3coq/cia_spying_on_chinese_labs_and_sharing_data_with/)**
-   - Reddit (r/LocalLLaMA): 203 upvotes*, 61 comments · Covered by: washingtonpost.com · source: r/LocalLLaMA
-   - `b-c0728b0650` · also: [outlet](https://www.washingtonpost.com/national-security/2026/12/08/cia-is-sharing-secret-economic-intelligence-with-top-ai-companies-officials-say/)
-7. **[\`qwen4-air\` Model String Spotted in Qwen Computer Use Repo](https://www.reddit.com/r/LocalLLaMA/comments/1ygtymg/qwen4air_model_string_spotted_in_qwen_computer/)**
-   - Reddit (r/LocalLLaMA): 311 upvotes*, 116 comments · source: r/LocalLLaMA
-   - `b-425f5ebad7`
-8. **[AI isn't limited to "verifiable" tasks like math and coding—fuzzy human skills are just 2 years behind on the same curve. Expect a lot more domains to fall in the next few years](https://www.reddit.com/r/singularity/comments/1ygpdfp/ai_isnt_limited_to_verifiable_tasks_like_math_and/)**
-   - Reddit (r/singularity): 337 upvotes*, 127 comments · source: r/singularity
-   - `b-63f1008f45`
-9. **[Former Anthropic & OpenAI researcher Jacob Coxon says Anthropic employees "essentially think of themselves as a superior entity to the state"—seeing AI as military-grade tech the U.S. government isn't equipped to handle safely](https://www.reddit.com/r/singularity/comments/1ygji94/former_anthropic_openai_researcher_jacob_coxon/)**
-   - Reddit (r/singularity): 359 upvotes*, 206 comments · source: r/singularity
-   - `b-70d108695d`
+1. **[New US bill to put local models behind identity verification](https://www.reddit.com/r/LocalLLaMA/comments/1yh7a5s/new_us_bill_to_put_local_models_behind_identity/)**
+   - Reddit (r/LocalLLaMA): 795 upvotes*, 421 comments · Covered by: semafor.com · source: r/LocalLLaMA
+   - `b-420a6032fa` · also: [outlet](https://www.semafor.com/article/12/09/2026/bipartisan-duo-wants-to-trace-ai-model-use)
+2. **[OpenAI Is Reportedly Shopping Around a Replacement for Sam Altman](https://www.reddit.com/r/OpenAI/comments/1yh1xsi/openai_is_reportedly_shopping_around_a/)**
+   - Reddit (r/OpenAI): 1,090 upvotes*, 218 comments · source: r/OpenAI
+   - `b-0002a094ca`
+3. **[In case you still had doubts that they want to ban Open weight models.](https://www.reddit.com/r/LocalLLaMA/comments/1yh7ysk/in_case_you_still_had_doubts_that_they_want_to/)**
+   - Reddit (r/LocalLLaMA): 379 upvotes*, 90 comments · source: r/LocalLLaMA
+   - `b-271a74b9cc`
+4. **[President Obama says AI extinction warnings are not hype to drive up stock prices. Some AI leaders warned him back in 2015, before they even started their companies. "They've been concerned for a long time."](https://www.reddit.com/r/OpenAI/comments/1yhco1d/president_obama_says_ai_extinction_warnings_are/)**
+   - Reddit (r/OpenAI): 104 upvotes*, 82 comments · source: r/OpenAI
+   - `b-f4c6e60ab2`
+5. **[CIA spying on Chinese Labs and Sharing Data with US Labs](https://www.reddit.com/r/LocalLLaMA/comments/1yh3coq/cia_spying_on_chinese_labs_and_sharing_data_with/)**
+   - Reddit (r/LocalLLaMA): 427 upvotes*, 121 comments · Covered by: washingtonpost.com · source: r/LocalLLaMA
+   - `b-f02473b218` · also: [outlet](https://www.washingtonpost.com/national-security/2026/12/08/cia-is-sharing-secret-economic-intelligence-with-top-ai-companies-officials-say/)
+6. **[Organized effort to track you. New Bill to regulate Open Weights (A perspective to ponder)](https://www.reddit.com/r/LocalLLaMA/comments/1yh9xmn/organized_effort_to_track_you_new_bill_to/)**
+   - Reddit (r/LocalLLaMA): 270 upvotes*, 50 comments · source: r/LocalLLaMA
+   - `b-71be333eac`
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
