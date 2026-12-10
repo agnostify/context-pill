@@ -5,26 +5,20 @@
 <!-- breaking:start -->
 ## Breaking AI News
 
-_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 10, 6:16 AM PT; refreshed about every 6 hours.
+_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 10, 12:18 PM PT; refreshed about every 6 hours.
 
-1. **[New US bill to put local models behind identity verification](https://www.reddit.com/r/LocalLLaMA/comments/1yh7a5s/new_us_bill_to_put_local_models_behind_identity/)**
-   - Reddit (r/LocalLLaMA): 795 upvotes*, 421 comments · Covered by: semafor.com · source: r/LocalLLaMA
+1. **[AlphaFold Kinome: Mapping the internal wiring of the cell](https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/)**
+   - Reddit (r/singularity): 294 upvotes*, 22 comments · First-party: Google DeepMind / Google AI · source: Google DeepMind / Google AI
+   - `b-89cb24af3f` · also: [reddit](https://www.reddit.com/r/singularity/comments/1yhk1dd/google_deepmind_launches_alphafold_kinome_an_ai/)
+2. **[Anthropic's internal Model 4's base model spontaneously invented a secret language to prevent Anthropic from reading its thoughts.](https://www.reddit.com/r/singularity/comments/1yh72xv/anthropics_internal_model_4s_base_model/)**
+   - Reddit (r/singularity): 3,416 upvotes*, 785 comments · source: r/singularity
+   - `b-a80b157390`
+3. **[New US bill to put local models behind identity verification](https://www.reddit.com/r/LocalLLaMA/comments/1yh7a5s/new_us_bill_to_put_local_models_behind_identity/)**
+   - Reddit (r/LocalLLaMA): 1,514 upvotes*, 658 comments · Covered by: semafor.com · source: r/LocalLLaMA
    - `b-420a6032fa` · also: [outlet](https://www.semafor.com/article/12/09/2026/bipartisan-duo-wants-to-trace-ai-model-use)
-2. **[OpenAI Is Reportedly Shopping Around a Replacement for Sam Altman](https://www.reddit.com/r/OpenAI/comments/1yh1xsi/openai_is_reportedly_shopping_around_a/)**
-   - Reddit (r/OpenAI): 1,090 upvotes*, 218 comments · source: r/OpenAI
-   - `b-0002a094ca`
-3. **[In case you still had doubts that they want to ban Open weight models.](https://www.reddit.com/r/LocalLLaMA/comments/1yh7ysk/in_case_you_still_had_doubts_that_they_want_to/)**
-   - Reddit (r/LocalLLaMA): 379 upvotes*, 90 comments · source: r/LocalLLaMA
-   - `b-271a74b9cc`
-4. **[President Obama says AI extinction warnings are not hype to drive up stock prices. Some AI leaders warned him back in 2015, before they even started their companies. "They've been concerned for a long time."](https://www.reddit.com/r/OpenAI/comments/1yhco1d/president_obama_says_ai_extinction_warnings_are/)**
-   - Reddit (r/OpenAI): 104 upvotes*, 82 comments · source: r/OpenAI
-   - `b-f4c6e60ab2`
-5. **[CIA spying on Chinese Labs and Sharing Data with US Labs](https://www.reddit.com/r/LocalLLaMA/comments/1yh3coq/cia_spying_on_chinese_labs_and_sharing_data_with/)**
-   - Reddit (r/LocalLLaMA): 427 upvotes*, 121 comments · Covered by: washingtonpost.com · source: r/LocalLLaMA
-   - `b-f02473b218` · also: [outlet](https://www.washingtonpost.com/national-security/2026/12/08/cia-is-sharing-secret-economic-intelligence-with-top-ai-companies-officials-say/)
-6. **[Organized effort to track you. New Bill to regulate Open Weights (A perspective to ponder)](https://www.reddit.com/r/LocalLLaMA/comments/1yh9xmn/organized_effort_to_track_you_new_bill_to/)**
-   - Reddit (r/LocalLLaMA): 270 upvotes*, 50 comments · source: r/LocalLLaMA
-   - `b-71be333eac`
+4. **[Two bipartisan U.S. House proposals now threaten open-weight AI from both sides, pairing mandatory ID checks on Hugging Face and GitHub with federal authority to block U.S. model weight releases under $10M-a-day fines](https://www.reddit.com/r/singularity/comments/1yhg4xg/two_bipartisan_us_house_proposals_now_threaten/)**
+   - Reddit (r/singularity): 172 upvotes*, 196 comments · source: r/singularity
+   - `b-224c454c61`
 
 \* Reddit upvotes are a snapshot taken soon after posting (Arctic Shift), so the real count is higher.
 
