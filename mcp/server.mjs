@@ -1,6 +1,7 @@
 // Context Pill MCP server: a small, read-only, stateless MCP endpoint (Streamable HTTP, JSON responses only).
 // It reads the public feed files from this repository and answers three tools, two prompts and two resources. It has no write tools, keeps no
 // sessions, sets no cookies and needs no keys. Runs on Cloudflare Workers / Pages Functions or any fetch-based runtime.
+// A successful initialize reply carries a random Mcp-Session-Id header for counting; it is never required or checked.
 //
 // Usage: import { handleMcp } from "./server.mjs"; return handleMcp(request, { fetchText }) for POST /mcp.
 // fetchText(path) must return the text of a repo file (e.g. "latest.json") or throw.
@@ -814,6 +815,9 @@ async function handleOne(msg, fetchText, headerPv, note = () => {}, now = Date.n
         const asked = obj(msg.params).protocolVersion; // params that are not an object carry no version
         modern = false; // initialize is the 2025 handshake; it only negotiates 2025 versions
         if (asked !== undefined && typeof asked !== "string") throw new RpcError(-32602, "protocolVersion must be a string");
+        // The client's self-reported app name (clientInfo.name), one line, for counting only; only text is reported.
+        const cn = obj(obj(msg.params).clientInfo).name;
+        if (typeof cn === "string" && oneLine(cn, 40)) note({ clientName: oneLine(cn, 40) });
         return reply({
           protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0],
           capabilities: CAPABILITIES,
@@ -878,11 +882,19 @@ function cors(origin) {
     Vary: "Origin",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id",
     "Access-Control-Max-Age": "86400",
     "X-Content-Type-Options": "nosniff",
   };
   if (origin) h["Access-Control-Allow-Origin"] = origin; // only reached for allowed origins
   return h;
+}
+
+// A response that carries a successful initialize result also gets a fresh random Mcp-Session-Id, so a host can count
+// requests per connection. The server stays stateless: it keeps no session, and never requires, checks or rejects the
+// Mcp-Session-Id a client sends back. Reply bodies are the same with or without it.
+function sessionHeader(h) {
+  return { ...h, "Mcp-Session-Id": crypto.randomUUID() };
 }
 
 function json(body, status = 200, extra = {}) {
@@ -940,9 +952,10 @@ async function readBounded(request, max) {
   return new TextDecoder().decode(all);
 }
 
-// opts.fetchText(path): returns a repo file's text. opts.onMessage({method, tool, pv, error, reason, results}): optional, for request
-// counting. It may be called more than once per request; later calls add fields (error code, reason for a 4xx, and for a single
-// successful tools/call the number of rows returned, plus fallback when a zero match got a fallback next step). Never the arguments.
+// opts.fetchText(path): returns a repo file's text. opts.onMessage({method, tool, pv, error, reason, results, fallback, clientName}):
+// optional, for request counting. It may be called more than once per request; later calls add fields (error code, reason for a 4xx, and for a single
+// successful tools/call the number of rows returned, plus fallback when a zero match got a fallback next step, and for an
+// initialize that sends clientInfo.name as text, clientName: that name on one line, at most 40 characters). Never the arguments.
 // opts.fetchTimeoutMs: optional, how long one feed fetch may take before it counts as unavailable (default 8000).
 // opts.now: optional clock in milliseconds since the epoch, for tests (default Date.now()).
 // opts.subjects: optional list of { slug, name, terms } (see subjectHint). With it, a search_claims zero match gets the
@@ -989,9 +1002,12 @@ export async function handleMcp(request, opts = {}) {
   note(Array.isArray(msg) ? { method: "batch", tool: null } : { method: noted(msg && msg.method), tool: noted(msg && msg.params && msg.params.name) });
   if (Array.isArray(msg)) {
     if (msg.length === 0 || msg.length > 20) { note({ error: -32600, reason: "batch" }); return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid batch" } }, 400, h); }
-    const out = (await Promise.all(msg.map((m) => handleOne(m, fetchText, pv, note, now, false, latestNote, opts.subjects)))).filter(Boolean);
+    const all = await Promise.all(msg.map((m) => handleOne(m, fetchText, pv, note, now, false, latestNote, opts.subjects)));
+    const out = all.filter(Boolean);
     if (out.some(isVersionError)) note({ reason: "version" });
-    return out.length ? json(out, out.some(isVersionError) ? 400 : 200, h) : new Response(null, { status: 202, headers: h });
+    const status = out.some(isVersionError) ? 400 : 200;
+    const inited = status === 200 && msg.some((m, i) => m && m.method === "initialize" && all[i] && all[i].result);
+    return out.length ? json(out, status, inited ? sessionHeader(h) : h) : new Response(null, { status: 202, headers: h });
   }
   // 2026-07-28: the Mcp-Method header, when sent, must match the body.
   const hm = request.headers.get("mcp-method");
@@ -1007,5 +1023,6 @@ export async function handleMcp(request, opts = {}) {
   // Version errors are 400 on HTTP (UnsupportedProtocolVersion, HeaderMismatch).
   const status = isVersionError(out) ? 400 : 200;
   if (status === 400) note({ reason: "version" });
-  return out ? json(out, status, h) : new Response(null, { status: 202, headers: h });
+  const inited = status === 200 && out && out.result && msg.method === "initialize";
+  return out ? json(out, status, inited ? sessionHeader(h) : h) : new Response(null, { status: 202, headers: h });
 }

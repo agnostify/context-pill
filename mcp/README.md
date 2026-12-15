@@ -1,6 +1,6 @@
 # Context Pill MCP server
 
-A small, read-only MCP server for the Context Pill feed. It is stateless (Streamable HTTP with plain JSON responses, no SSE stream and no sessions), needs no keys, and only reads the public files in this repository. Browser requests are accepted only from contextpill.com and localhost; clients that send no Origin header (CLI and desktop apps) work as normal. Tool arguments are checked against each tool's schema. A feed file that can't be fetched, or is empty or malformed, is reported as "feed unavailable", never as an empty result (with `days`, a day that has no drop file is skipped and named instead).
+A small, read-only MCP server for the Context Pill feed. It is stateless (Streamable HTTP with plain JSON responses, no SSE stream and no server-side sessions; a successful `initialize` reply carries a random `Mcp-Session-Id` header that hosts can use to count requests per connection, but it is never required or checked), needs no keys, and only reads the public files in this repository. Browser requests are accepted only from contextpill.com and localhost; clients that send no Origin header (CLI and desktop apps) work as normal. Tool arguments are checked against each tool's schema. A feed file that can't be fetched, or is empty or malformed, is reported as "feed unavailable", never as an empty result (with `days`, a day that has no drop file is skipped and named instead).
 
 **Endpoint:** `https://contextpill.com/mcp`
 

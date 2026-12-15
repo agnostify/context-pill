@@ -1198,3 +1198,88 @@ test("0.3.3 placeholders review: cleaning never rebuilds a placeholder, and the 
   const many = "Claude " + "<name> ".repeat(14000);
   const t0 = Date.now(); assert.match(await one(many), /^1\. \[2026-11-10\] Claude (<name> )+‹name$/); assert.ok(Date.now() - t0 < 2000);
 });
+
+// E-MCP6b: a successful initialize reply carries a random Mcp-Session-Id header, for counting only. The server stays
+// stateless: no method needs, checks or rejects the header, and every reply body is the same with or without it.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+async function raw(body, headers = {}, method = "POST") {
+  const notes = {};
+  const res = await handleMcp(new Request("https://contextpill.com/mcp", {
+    method, headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers },
+    body: method === "POST" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined,
+  }), { fetchText, now: NOON_NOV21, onMessage: (m) => Object.assign(notes, m) });
+  return { status: res.status, headers: res.headers, text: await res.text(), notes };
+}
+const INIT = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "Claude Code", version: "2.1" } } };
+
+test("E-MCP6b: initialize returns a fresh UUID Mcp-Session-Id each time, and browsers may read it", async () => {
+  const a = await raw(INIT), b = await raw(INIT);
+  assert.equal(a.status, 200); assert.equal(b.status, 200);
+  assert.match(a.headers.get("mcp-session-id"), UUID); assert.match(b.headers.get("mcp-session-id"), UUID);
+  assert.notEqual(a.headers.get("mcp-session-id"), b.headers.get("mcp-session-id"));
+  assert.equal(a.text, b.text, "the body does not depend on the id");
+  assert.equal(JSON.parse(a.text).result.serverInfo.version, "0.3.3");
+  for (const r of [a, await raw({ jsonrpc: "2.0", id: 2, method: "tools/list" }), await raw(null, { Origin: "https://contextpill.com" }, "OPTIONS")]) {
+    assert.match(r.headers.get("access-control-expose-headers"), /\bMcp-Session-Id\b/);
+  }
+  assert.match(a.headers.get("access-control-allow-headers"), /\bMcp-Session-Id\b/);
+  // a client that already holds an id and re-initializes gets a new one and the same body
+  const c = await raw(INIT, { "Mcp-Session-Id": a.headers.get("mcp-session-id") });
+  assert.notEqual(c.headers.get("mcp-session-id"), a.headers.get("mcp-session-id")); assert.equal(c.text, a.text);
+});
+
+test("E-MCP6b: tools/list, search_claims and get_latest ignore any Mcp-Session-Id: no header, random or garbage", async () => {
+  const bodies = [
+    { jsonrpc: "2.0", id: 1, method: "tools/list" },
+    { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search_claims", arguments: { query: "claude" } } },
+    { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "get_latest", arguments: {} } },
+    { jsonrpc: "2.0", id: 4, method: "ping" },
+  ];
+  const sessions = [{}, { "Mcp-Session-Id": crypto.randomUUID() }, { "Mcp-Session-Id": "garbage ;;; <not a uuid> \"x\" " + "z".repeat(500) }, { "Mcp-Session-Id": "" }];
+  for (const body of bodies) {
+    const out = [];
+    for (const s of sessions) {
+      for (const pv of [{}, { "MCP-Protocol-Version": "2025-06-18" }]) {
+        const r = await raw(body, { ...s, ...pv });
+        assert.equal(r.status, 200, body.method); assert.equal(r.headers.get("mcp-session-id"), null, "only initialize issues an id");
+        assert.ok(JSON.parse(r.text).result, body.method);
+        out.push(r.text);
+      }
+    }
+    assert.equal(new Set(out).size, 1, `${body.method} ${body.params ? body.params.name : ""}: byte-identical bodies`);
+  }
+});
+
+test("E-MCP6b: errors, notifications and non-initialize batches get no Mcp-Session-Id", async () => {
+  const none = async (body, headers, method) => {
+    const r = await raw(body, headers, method);
+    assert.equal(r.headers.get("mcp-session-id"), null, `${method || "POST"} ${typeof body === "string" ? body : JSON.stringify(body)}`);
+    return r;
+  };
+  assert.equal((await none({ jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
+  assert.equal((await none({ ...INIT, params: { protocolVersion: 5 } })).status, 200); // -32602 error body
+  assert.equal((await none({ ...INIT, id: { bad: 1 } })).status, 200); // -32600, invalid id
+  assert.equal((await none(INIT, { "MCP-Protocol-Version": "1999-01-01" })).status, 400);
+  assert.equal((await none("{nope")).status, 400);
+  assert.equal((await none("null")).status, 200);
+  assert.equal((await none({ jsonrpc: "2.0", id: 1, method: "nope/nope" })).status, 200);
+  assert.equal((await none([{ jsonrpc: "2.0", method: "notifications/initialized" }])).status, 202);
+  assert.equal((await none([{ jsonrpc: "2.0", id: 1, method: "ping" }, { jsonrpc: "2.0", id: 2, method: "tools/list" }])).status, 200);
+  assert.equal((await none([INIT, { jsonrpc: "2.0", id: 2, method: "ping", params: { _meta: { [M]: "1999-01-01" } } }])).status, 400);
+  // DELETE stays 405 with Allow: POST, OPTIONS
+  const d = await none(null, { "Mcp-Session-Id": crypto.randomUUID() }, "DELETE");
+  assert.equal(d.status, 405); assert.equal(d.headers.get("allow"), "POST, OPTIONS");
+  // a batch holding a successful initialize gets one id
+  const b = await raw([INIT, { jsonrpc: "2.0", id: 2, method: "ping" }]);
+  assert.equal(b.status, 200); assert.match(b.headers.get("mcp-session-id"), UUID);
+});
+
+test("E-MCP6b: onMessage gets clientName from initialize clientInfo.name, one line, at most 40 characters, text only", async () => {
+  const name = async (clientInfo) => (await raw({ ...INIT, params: { protocolVersion: "2025-06-18", clientInfo } })).notes.clientName;
+  assert.equal(await name({ name: "Claude Code", version: "2.1" }), "Claude Code");
+  assert.equal(await name({ name: "  my\n\tclient​ " + "x".repeat(80) }), ("my client " + "x".repeat(80)).slice(0, 40));
+  for (const ci of [undefined, null, {}, { name: 5 }, { name: { toString: 1 } }, { name: ["a"] }, { name: "  \n " }, "Claude"]) assert.equal(await name(ci), undefined, JSON.stringify(ci));
+  // never for other methods, and never for a failed initialize
+  assert.equal((await raw({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { clientInfo: { name: "x" } } })).notes.clientName, undefined);
+  assert.equal((await raw({ ...INIT, params: { protocolVersion: 5, clientInfo: { name: "x" } } })).notes.clientName, undefined);
+});
