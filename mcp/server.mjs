@@ -815,9 +815,9 @@ async function handleOne(msg, fetchText, headerPv, note = () => {}, now = Date.n
         const asked = obj(msg.params).protocolVersion; // params that are not an object carry no version
         modern = false; // initialize is the 2025 handshake; it only negotiates 2025 versions
         if (asked !== undefined && typeof asked !== "string") throw new RpcError(-32602, "protocolVersion must be a string");
-        // The client's self-reported app name (clientInfo.name), one line, for counting only; only text is reported.
-        const cn = obj(obj(msg.params).clientInfo).name;
-        if (typeof cn === "string" && oneLine(cn, 40)) note({ clientName: oneLine(cn, 40) });
+        // The client's self-reported app name (clientInfo.name), for counting only (see appName).
+        const cn = appName(obj(obj(msg.params).clientInfo).name);
+        if (cn !== null) note({ clientName: cn });
         return reply({
           protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0],
           capabilities: CAPABILITIES,
@@ -877,10 +877,24 @@ async function handleOne(msg, fetchText, headerPv, note = () => {}, now = Date.n
   }
 }
 
+// clientInfo.name as reported to onMessage: null when it is not text; the name on one line (at most 40 characters) when it
+// looks like an app name (letters, digits, spaces and . _ ( ) / + : -, starting with a letter or digit); else "other".
+// "other" also covers anything that could identify a person or carry an id: an "@", a run of 16 or more hex digits, or
+// a UUID shape. The checks run on the whole name, so a clipped name can never pass where the full one would not.
+const APP_NAME = /^[A-Za-z0-9][A-Za-z0-9 ._()\/+:-]*$/;
+const UUID_SHAPE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+function appName(v) {
+  if (typeof v !== "string") return null;
+  const full = oneLine(v);
+  if (!APP_NAME.test(full) || full.includes("@") || /[0-9a-f]{16,}/i.test(full) || UUID_SHAPE.test(full)) return "other";
+  return full.slice(0, 40).trim();
+}
+
 function cors(origin) {
   const h = {
     Vary: "Origin",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    // DELETE is listed so a browser client's session-termination request gets an answer (405) instead of a CORS failure.
+    "Access-Control-Allow-Methods": "POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name",
     "Access-Control-Expose-Headers": "Mcp-Session-Id",
     "Access-Control-Max-Age": "86400",
@@ -893,8 +907,25 @@ function cors(origin) {
 // A response that carries a successful initialize result also gets a fresh random Mcp-Session-Id, so a host can count
 // requests per connection. The server stays stateless: it keeps no session, and never requires, checks or rejects the
 // Mcp-Session-Id a client sends back. Reply bodies are the same with or without it.
+// The id comes from Web Crypto only (randomUUID, else getRandomValues as a version 4 UUID). Without a secure source, or
+// if anything throws, the reply goes out exactly as before with no Mcp-Session-Id.
+function newSessionId() {
+  try {
+    const c = globalThis.crypto;
+    if (c && typeof c.randomUUID === "function") return String(c.randomUUID());
+    if (c && typeof c.getRandomValues === "function") {
+      const b = c.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 0x0f) | 0x40;
+      b[8] = (b[8] & 0x3f) | 0x80;
+      const x = [...b].map((n) => n.toString(16).padStart(2, "0")).join("");
+      return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+    }
+  } catch {}
+  return null;
+}
 function sessionHeader(h) {
-  return { ...h, "Mcp-Session-Id": crypto.randomUUID() };
+  const id = newSessionId();
+  return id ? { ...h, "Mcp-Session-Id": id } : h;
 }
 
 function json(body, status = 200, extra = {}) {
@@ -955,7 +986,7 @@ async function readBounded(request, max) {
 // opts.fetchText(path): returns a repo file's text. opts.onMessage({method, tool, pv, error, reason, results, fallback, clientName}):
 // optional, for request counting. It may be called more than once per request; later calls add fields (error code, reason for a 4xx, and for a single
 // successful tools/call the number of rows returned, plus fallback when a zero match got a fallback next step, and for an
-// initialize that sends clientInfo.name as text, clientName: that name on one line, at most 40 characters). Never the arguments.
+// initialize that sends clientInfo.name as text, clientName: that name cleaned by appName, or "other"). Never the arguments.
 // opts.fetchTimeoutMs: optional, how long one feed fetch may take before it counts as unavailable (default 8000).
 // opts.now: optional clock in milliseconds since the epoch, for tests (default Date.now()).
 // opts.subjects: optional list of { slug, name, terms } (see subjectHint). With it, a search_claims zero match gets the
@@ -1006,7 +1037,8 @@ export async function handleMcp(request, opts = {}) {
     const out = all.filter(Boolean);
     if (out.some(isVersionError)) note({ reason: "version" });
     const status = out.some(isVersionError) ? 400 : 200;
-    const inited = status === 200 && msg.some((m, i) => m && m.method === "initialize" && all[i] && all[i].result);
+    // A batch holding a successful initialize gets an id even when another element makes the batch a 400.
+    const inited = msg.some((m, i) => m && m.method === "initialize" && all[i] && all[i].result);
     return out.length ? json(out, status, inited ? sessionHeader(h) : h) : new Response(null, { status: 202, headers: h });
   }
   // 2026-07-28: the Mcp-Method header, when sent, must match the body.
@@ -1023,6 +1055,6 @@ export async function handleMcp(request, opts = {}) {
   // Version errors are 400 on HTTP (UnsupportedProtocolVersion, HeaderMismatch).
   const status = isVersionError(out) ? 400 : 200;
   if (status === 400) note({ reason: "version" });
-  const inited = status === 200 && out && out.result && msg.method === "initialize";
+  const inited = out && out.result && msg.method === "initialize";
   return out ? json(out, status, inited ? sessionHeader(h) : h) : new Response(null, { status: 202, headers: h });
 }

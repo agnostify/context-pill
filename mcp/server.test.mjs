@@ -1265,7 +1265,6 @@ test("E-MCP6b: errors, notifications and non-initialize batches get no Mcp-Sessi
   assert.equal((await none({ jsonrpc: "2.0", id: 1, method: "nope/nope" })).status, 200);
   assert.equal((await none([{ jsonrpc: "2.0", method: "notifications/initialized" }])).status, 202);
   assert.equal((await none([{ jsonrpc: "2.0", id: 1, method: "ping" }, { jsonrpc: "2.0", id: 2, method: "tools/list" }])).status, 200);
-  assert.equal((await none([INIT, { jsonrpc: "2.0", id: 2, method: "ping", params: { _meta: { [M]: "1999-01-01" } } }])).status, 400);
   // DELETE stays 405 with Allow: POST, OPTIONS
   const d = await none(null, { "Mcp-Session-Id": crypto.randomUUID() }, "DELETE");
   assert.equal(d.status, 405); assert.equal(d.headers.get("allow"), "POST, OPTIONS");
@@ -1278,8 +1277,72 @@ test("E-MCP6b: onMessage gets clientName from initialize clientInfo.name, one li
   const name = async (clientInfo) => (await raw({ ...INIT, params: { protocolVersion: "2025-06-18", clientInfo } })).notes.clientName;
   assert.equal(await name({ name: "Claude Code", version: "2.1" }), "Claude Code");
   assert.equal(await name({ name: "  my\n\tclient​ " + "x".repeat(80) }), ("my client " + "x".repeat(80)).slice(0, 40));
-  for (const ci of [undefined, null, {}, { name: 5 }, { name: { toString: 1 } }, { name: ["a"] }, { name: "  \n " }, "Claude"]) assert.equal(await name(ci), undefined, JSON.stringify(ci));
+  for (const ci of [undefined, null, {}, { name: 5 }, { name: { toString: 1 } }, { name: ["a"] }, "Claude"]) assert.equal(await name(ci), undefined, JSON.stringify(ci));
+  assert.equal(await name({ name: "  \n " }), "other");
   // never for other methods, and never for a failed initialize
   assert.equal((await raw({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { clientInfo: { name: "x" } } })).notes.clientName, undefined);
   assert.equal((await raw({ ...INIT, params: { protocolVersion: 5, clientInfo: { name: "x" } } })).notes.clientName, undefined);
+});
+
+// Codex review round (E-MCP6b).
+const VERR = { jsonrpc: "2.0", id: 2, method: "ping", params: { _meta: { [M]: "1999-01-01" } } };
+
+test("E-MCP6b review 1: without Web Crypto, or when it throws, initialize answers exactly as before with no header", async () => {
+  const base = await raw(INIT);
+  const desc = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  const withCrypto = async (c) => {
+    Object.defineProperty(globalThis, "crypto", { value: c, configurable: true, writable: true });
+    try { return await raw(INIT); } finally { Object.defineProperty(globalThis, "crypto", desc); }
+  };
+  const real = globalThis.crypto;
+  for (const c of [undefined, null, {}, { randomUUID() { throw new Error("no"); } }, { getRandomValues() { throw new Error("no"); } }]) {
+    const r = await withCrypto(c);
+    assert.equal(r.status, base.status); assert.equal(r.text, base.text);
+    assert.equal(r.headers.get("mcp-session-id"), null);
+    assert.equal(r.notes.clientName, "Claude Code");
+  }
+  // only getRandomValues: still a version 4 UUID, never Math.random
+  const mr = Math.random; Math.random = () => { throw new Error("Math.random used"); };
+  try {
+    const ids = new Set();
+    for (let i = 0; i < 20; i++) {
+      const r = await withCrypto({ getRandomValues: (a) => real.getRandomValues(a) });
+      assert.equal(r.text, base.text); assert.match(r.headers.get("mcp-session-id"), UUID); ids.add(r.headers.get("mcp-session-id"));
+    }
+    assert.equal(ids.size, 20);
+  } finally { Math.random = mr; }
+  assert.match((await raw(INIT)).headers.get("mcp-session-id"), UUID, "crypto restored");
+});
+
+test("E-MCP6b review 2: a batch with a successful initialize keeps its 400 and body and still gets an id", async () => {
+  const b = await raw([INIT, VERR]);
+  assert.equal(b.status, 400); assert.match(b.headers.get("mcp-session-id"), UUID);
+  const body = JSON.parse(b.text);
+  assert.equal(body.length, 2); assert.equal(body[0].result.serverInfo.name, "context-pill"); assert.equal(body[1].error.code, -32022);
+  // an initialize that itself fails gets none, 200 or 400
+  assert.equal((await raw([{ ...INIT, params: { protocolVersion: 5 } }, { jsonrpc: "2.0", id: 2, method: "ping" }])).headers.get("mcp-session-id"), null);
+  assert.equal((await raw([{ ...INIT, params: { protocolVersion: 5 } }, VERR])).headers.get("mcp-session-id"), null);
+});
+
+test("E-MCP6b review 3: clientName keeps real app names and records anything else as other", async () => {
+  const name = async (n) => (await raw({ ...INIT, params: { protocolVersion: "2025-06-18", clientInfo: { name: n } } })).notes.clientName;
+  for (const n of ["claude-code", "Cursor", "Visual Studio Code", "mcp-inspector", "Claude Code", "openai-mcp", "Zed (preview) 0.1.2", "vscode/1.96 node:22+x"]) assert.equal(await name(n), n);
+  assert.equal(await name("Q".repeat(60)), "Q".repeat(40));
+  for (const n of ["a@b.com", "sully@agnostify.com", crypto.randomUUID(), crypto.randomUUID().toUpperCase(), "f".repeat(32), "client 0123456789abcdef", "x 1234567890123456",
+    "-dash first", "name with \"quotes\"", "<b>x</b>", "naïve", "a,b", "x".repeat(41) + " a@b.c", "app " + "z".repeat(40) + " " + crypto.randomUUID(), "", " "]) {
+    assert.equal(await name(n), "other", JSON.stringify(n));
+  }
+  for (const n of [undefined, 5, null, {}, ["a"]]) assert.equal(await name(n), undefined, JSON.stringify(n));
+});
+
+test("E-MCP6b review 5: the CORS preflight lists DELETE, and DELETE still answers 405 with Allow: POST, OPTIONS", async () => {
+  const o = await raw(null, { Origin: "https://contextpill.com", "Access-Control-Request-Method": "DELETE", "Access-Control-Request-Headers": "mcp-session-id" }, "OPTIONS");
+  assert.equal(o.status, 204);
+  assert.deepEqual(o.headers.get("access-control-allow-methods").split(/,\s*/).sort(), ["DELETE", "OPTIONS", "POST"]);
+  assert.match(o.headers.get("access-control-allow-headers"), /Mcp-Session-Id/);
+  for (const h of [{}, { Origin: "https://contextpill.com" }, { "Mcp-Session-Id": crypto.randomUUID() }]) {
+    const d = await raw(null, h, "DELETE");
+    assert.equal(d.status, 405); assert.equal(d.headers.get("allow"), "POST, OPTIONS"); assert.equal(d.headers.get("mcp-session-id"), null);
+    assert.match(d.text, /Send JSON-RPC over HTTP POST/);
+  }
 });
