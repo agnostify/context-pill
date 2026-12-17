@@ -815,9 +815,6 @@ async function handleOne(msg, fetchText, headerPv, note = () => {}, now = Date.n
         const asked = obj(msg.params).protocolVersion; // params that are not an object carry no version
         modern = false; // initialize is the 2025 handshake; it only negotiates 2025 versions
         if (asked !== undefined && typeof asked !== "string") throw new RpcError(-32602, "protocolVersion must be a string");
-        // The client's self-reported app name (clientInfo.name), for counting only (see appName).
-        const cn = appName(obj(obj(msg.params).clientInfo).name);
-        if (cn !== null) note({ clientName: cn });
         return reply({
           protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0],
           capabilities: CAPABILITIES,
@@ -875,19 +872,6 @@ async function handleOne(msg, fetchText, headerPv, note = () => {}, now = Date.n
     if (e instanceof RpcError && e.data !== undefined) error.data = e.data;
     return { jsonrpc: "2.0", id: msg.id, error };
   }
-}
-
-// clientInfo.name as reported to onMessage: null when it is not text; the name on one line (at most 40 characters) when it
-// looks like an app name (letters, digits, spaces and . _ ( ) / + : -, starting with a letter or digit); else "other".
-// "other" also covers anything that could identify a person or carry an id: an "@", a run of 16 or more hex digits, or
-// a UUID shape. The checks run on the whole name, so a clipped name can never pass where the full one would not.
-const APP_NAME = /^[A-Za-z0-9][A-Za-z0-9 ._()\/+:-]*$/;
-const UUID_SHAPE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-function appName(v) {
-  if (typeof v !== "string") return null;
-  const full = oneLine(v);
-  if (!APP_NAME.test(full) || full.includes("@") || /[0-9a-f]{16,}/i.test(full) || UUID_SHAPE.test(full)) return "other";
-  return full.slice(0, 40).trim();
 }
 
 function cors(origin) {
@@ -983,10 +967,9 @@ async function readBounded(request, max) {
   return new TextDecoder().decode(all);
 }
 
-// opts.fetchText(path): returns a repo file's text. opts.onMessage({method, tool, pv, error, reason, results, fallback, clientName}):
+// opts.fetchText(path): returns a repo file's text. opts.onMessage({method, tool, pv, error, reason, results, fallback}):
 // optional, for request counting. It may be called more than once per request; later calls add fields (error code, reason for a 4xx, and for a single
-// successful tools/call the number of rows returned, plus fallback when a zero match got a fallback next step, and for an
-// initialize that sends clientInfo.name as text, clientName: that name cleaned by appName, or "other"). Never the arguments.
+// successful tools/call the number of rows returned, plus fallback when a zero match got a fallback next step). Never the arguments.
 // opts.fetchTimeoutMs: optional, how long one feed fetch may take before it counts as unavailable (default 8000).
 // opts.now: optional clock in milliseconds since the epoch, for tests (default Date.now()).
 // opts.subjects: optional list of { slug, name, terms } (see subjectHint). With it, a search_claims zero match gets the

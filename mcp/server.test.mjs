@@ -1273,17 +1273,6 @@ test("E-MCP6b: errors, notifications and non-initialize batches get no Mcp-Sessi
   assert.equal(b.status, 200); assert.match(b.headers.get("mcp-session-id"), UUID);
 });
 
-test("E-MCP6b: onMessage gets clientName from initialize clientInfo.name, one line, at most 40 characters, text only", async () => {
-  const name = async (clientInfo) => (await raw({ ...INIT, params: { protocolVersion: "2025-06-18", clientInfo } })).notes.clientName;
-  assert.equal(await name({ name: "Claude Code", version: "2.1" }), "Claude Code");
-  assert.equal(await name({ name: "  my\n\tclient​ " + "x".repeat(80) }), ("my client " + "x".repeat(80)).slice(0, 40));
-  for (const ci of [undefined, null, {}, { name: 5 }, { name: { toString: 1 } }, { name: ["a"] }, "Claude"]) assert.equal(await name(ci), undefined, JSON.stringify(ci));
-  assert.equal(await name({ name: "  \n " }), "other");
-  // never for other methods, and never for a failed initialize
-  assert.equal((await raw({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { clientInfo: { name: "x" } } })).notes.clientName, undefined);
-  assert.equal((await raw({ ...INIT, params: { protocolVersion: 5, clientInfo: { name: "x" } } })).notes.clientName, undefined);
-});
-
 // Codex review round (E-MCP6b).
 const VERR = { jsonrpc: "2.0", id: 2, method: "ping", params: { _meta: { [M]: "1999-01-01" } } };
 
@@ -1299,7 +1288,6 @@ test("E-MCP6b review 1: without Web Crypto, or when it throws, initialize answer
     const r = await withCrypto(c);
     assert.equal(r.status, base.status); assert.equal(r.text, base.text);
     assert.equal(r.headers.get("mcp-session-id"), null);
-    assert.equal(r.notes.clientName, "Claude Code");
   }
   // only getRandomValues: still a version 4 UUID, never Math.random
   const mr = Math.random; Math.random = () => { throw new Error("Math.random used"); };
@@ -1324,17 +1312,6 @@ test("E-MCP6b review 2: a batch with a successful initialize keeps its 400 and b
   assert.equal((await raw([{ ...INIT, params: { protocolVersion: 5 } }, VERR])).headers.get("mcp-session-id"), null);
 });
 
-test("E-MCP6b review 3: clientName keeps real app names and records anything else as other", async () => {
-  const name = async (n) => (await raw({ ...INIT, params: { protocolVersion: "2025-06-18", clientInfo: { name: n } } })).notes.clientName;
-  for (const n of ["claude-code", "Cursor", "Visual Studio Code", "mcp-inspector", "Claude Code", "openai-mcp", "Zed (preview) 0.1.2", "vscode/1.96 node:22+x"]) assert.equal(await name(n), n);
-  assert.equal(await name("Q".repeat(60)), "Q".repeat(40));
-  for (const n of ["a@b.com", "sully@agnostify.com", crypto.randomUUID(), crypto.randomUUID().toUpperCase(), "f".repeat(32), "client 0123456789abcdef", "x 1234567890123456",
-    "-dash first", "name with \"quotes\"", "<b>x</b>", "naïve", "a,b", "x".repeat(41) + " a@b.c", "app " + "z".repeat(40) + " " + crypto.randomUUID(), "", " "]) {
-    assert.equal(await name(n), "other", JSON.stringify(n));
-  }
-  for (const n of [undefined, 5, null, {}, ["a"]]) assert.equal(await name(n), undefined, JSON.stringify(n));
-});
-
 test("E-MCP6b review 5: the CORS preflight lists DELETE, and DELETE still answers 405 with Allow: POST, OPTIONS", async () => {
   const o = await raw(null, { Origin: "https://contextpill.com", "Access-Control-Request-Method": "DELETE", "Access-Control-Request-Headers": "mcp-session-id" }, "OPTIONS");
   assert.equal(o.status, 204);
@@ -1344,5 +1321,14 @@ test("E-MCP6b review 5: the CORS preflight lists DELETE, and DELETE still answer
     const d = await raw(null, h, "DELETE");
     assert.equal(d.status, 405); assert.equal(d.headers.get("allow"), "POST, OPTIONS"); assert.equal(d.headers.get("mcp-session-id"), null);
     assert.match(d.text, /Send JSON-RPC over HTTP POST/);
+  }
+});
+
+test("E-MCP6b review round 2: the client name is never reported, whatever initialize sends", async () => {
+  for (const name of ["Claude Code", "a@b.com", crypto.randomUUID(), "f".repeat(32), "", 5, { x: 1 }]) {
+    const r = await raw({ ...INIT, params: { protocolVersion: "2025-06-18", clientInfo: { name, version: "1" } } });
+    assert.equal(r.status, 200); assert.match(r.headers.get("mcp-session-id"), UUID);
+    assert.deepEqual(Object.keys(r.notes).sort(), ["method", "tool"], JSON.stringify(name));
+    if (typeof name === "string" && name) assert.ok(!JSON.stringify(r.notes).includes(name));
   }
 });
