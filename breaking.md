@@ -4,7 +4,7 @@
 
 ## Breaking AI News
 
-_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 17, 12:12 PM PT; refreshed about every 6 hours.
+_Ranked by engagement, not verified. Check the linked source before acting._ Updated Dec 17, 6:16 PM PT; refreshed about every 6 hours.
 
 _Nothing cleared the engagement bar in this update._
 
