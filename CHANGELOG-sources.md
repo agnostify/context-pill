@@ -182,3 +182,8 @@ Every add, drop, tier change and audit result is logged here.
 - 2026-11-29: replaced the "until X approves in writing" promise with a dated private X discovery trial outside the scanner (METHOD.md section 1); x-discovery stays disabled and nothing from X is published.
 - 2026-11-30: audit of 2026-11-30-6591307d (Simon Willison): pass (Verdict: pass. Source: https://simonwillison.net/2026/Nov/29/sqlite-utils/)
 - 2026-12-01: audit of 2026-12-01-5867d295 (Simon Willison): pass (Verdict: pass. Sources: https://github.com/simonw/datasette/releases/tag/1.0a46, https://simonwillison.net/2026/Dec/1/large-csv-imports-in-datasette-datasette-advent-day-1/)
+- 2026-12-07: audit of 2026-12-07-8ca71a8e (Google DeepMind / Google AI): pass (Verdict: pass. Source: https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/)
+- 2026-12-21: Anthropic tier T2 -> T1 (mean 0.872, LB10 0.815, 20 resolved)
+- 2026-12-21: audit of 2026-12-21-75f025ec (Anthropic): pass (Verdict: pass. Source: https://github.com/anthropics/claude-code/releases/tag/v2.1.352)
+- 2026-12-21: audit of 2026-12-21-c8eecfe4 (Google DeepMind / Google AI): pass (Verdict: pass. Source: https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/)
+- 2026-12-21: audit of 2026-12-21-5d430eec (Simon Willison): pass (Verdict: pass. Sources: https://simonwillison.net/2026/Dec/17/re2-pyodide/, https://simonwillison.net/2026/Dec/18/ijson-pyodide/)
