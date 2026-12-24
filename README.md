@@ -39,7 +39,7 @@ Every claim comes back with its status, how it was checked and its evidence link
 
 ## What it is
 
-A daily, machine-readable list of new AI releases, tools, techniques and builder takes. During the first 14 days every scorable claim gets at least a spot-check against a primary or independent source. After that, top-tier claims can be taken at face value with a link check and a sample gets a full audit. Builder takes carry the speaker's name, the original publication date and a linked quote checked for attribution.
+A daily, machine-readable list of new AI releases, tools, techniques and builder takes. During the scanner's first 14 days (Oct 16 to 29, 2026) every scorable claim got at least a spot-check against a primary or independent source. Since then, top-tier claims can be taken at face value with a link check and a sample gets a full audit. Builder takes carry the speaker's name, the original publication date and a linked quote checked for attribution.
 
 No MCP? Point your agent at one file: `https://contextpill.com/latest.md` (same file on GitHub: `https://raw.githubusercontent.com/agnostify/context-pill/main/latest.md`). Website: [contextpill.com](https://contextpill.com/?ref=cp&utm_content=V13).
 
@@ -48,7 +48,7 @@ No MCP? Point your agent at one file: `https://contextpill.com/latest.md` (same 
 ## What's in each claim
 
 - **The claim**, in our own words, and why it matters to builders.
-- **Status:** `verified`, `docs-verified` (true per docs, not hands-on tested), `vendor-claim` (the product exists; performance claims are the vendor's), `face-value-T1` (from day 15, top-tier sources only: we checked that the cited link exists), `unverified` or `blocked`. During the first 14 days everything is also marked *provisional*.
+- **Status:** `verified`, `docs-verified` (true per docs, not hands-on tested), `vendor-claim` (the product exists; performance claims are the vendor's), `face-value-T1` (from day 15, top-tier sources only: we checked that the cited link exists), `unverified` or `blocked`. Items from the first 14 days (Oct 16 to 29, 2026) are also marked *provisional*.
 - **Source** with its tier, trust score (posterior mean) and LB10 (a conservative lower bound), and whether it's a maintainer-assigned seed.
 - **Evidence** links (primary, independent or hands-on), a re-check date (14 days out; for predictions, 14 days after the deadline), and at most one short quote.
 
@@ -158,7 +158,7 @@ Claim extraction calls the `claude` CLI by default (`CP_LLM_CMD` to swap). Optio
 
 ## Status (MVP)
 
-The scanner started on Oct 16, 2026. Every source is still at its starting score; the first claims resolve on Oct 30. Not built yet: YouTube ingestion, Gemini video notes, sandbox smoke tests (tool claims are capped at docs-verified), automatic source discovery and pruning, and feedback-based ranking. The full list is in [METHOD.md, section 7](METHOD.md#7-status-mvp-day-1).
+The scanner started on Oct 16, 2026. The first claims resolved on Oct 30, and trust scores have been moving since; each source's current score is in [sources.yaml](sources.yaml). Not built yet: YouTube ingestion, Gemini video notes, sandbox smoke tests (tool claims are capped at docs-verified), automatic source discovery and pruning, and feedback-based ranking. The full list is in [METHOD.md, section 7](METHOD.md#7-status).
 
 ## License
 

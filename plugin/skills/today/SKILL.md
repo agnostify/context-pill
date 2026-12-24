@@ -12,5 +12,5 @@ Fetch https://contextpill.com/latest.md once, now, because the user asked. If th
 - Give a short summary of the checked items most relevant to what the user is working on, or to "$ARGUMENTS" if they named a topic. For each item give its status and its evidence link.
 - List relevant builder takes after checked claims as attributed opinions, with the speaker, date and link.
 - Weigh items by status: verified, then docs-verified (true per the docs, not tested hands-on), then face-value-T1 (top-tier source, link checked), then vendor-claim (the product exists; performance numbers are the vendor's). Skip anything listed as not verified.
-- Items marked provisional come from the scanner's first 14 days, before any source has earned a trust score.
+- Items marked provisional come from the scanner's first 14 days, before any source had earned a trust score.
 - Don't fetch it again later in this session unless the user runs this command again.
